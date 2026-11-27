@@ -200,8 +200,8 @@ const LandingPage = () => {
       
             <div className="feat wide" id="fAdhd">
               <div>
-                <h3>Tools for ADHD, inside the test</h3>
-                <p>Bail and bank, two passes, chunk timers, a live streak, miss tagging and planned breaks. They help any student who loses time, and a student with ADHD often needs them.</p>
+                <h3>Tools for the moment focus slips</h3>
+                <p>Bail and bank, two passes and chunk timers in Coach Mode tests. A live streak and planned breaks in drills. Miss tagging after every test. They help any student who loses time, and a student with ADHD often needs them.</p>
                 <a className="flink" href="#tools">See each one work</a>
               </div>
               <div className="fviz aviz" aria-hidden="true" id="aPills">
@@ -236,23 +236,26 @@ const LandingPage = () => {
       
       <section className="tools" id="tools">
         <div className="wrap">
-          <h2>The ADHD tools are built into the test, not bolted on.</h2>
-          <p className="intro">They live inside a real timed section, right where a distracted or stuck student needs them. Watch each one work.</p>
+          <h2>Coach Mode gives them tools for the moment focus slips.</h2>
+          <p className="intro">Three tools work inside a coached timed section, right where a distracted or stuck student needs them. Watch each one work.</p>
           <div className="tools-grid">
-            <div className="tool-list" id="toolList">
-              <button type="button" className="tool" data-t="bail" aria-pressed="true"><h3>Bail and bank</h3><p>One tap to skip a stuck question and save it for later.</p><i className="tbar"></i></button>
-              <button type="button" className="tool" data-t="twopass" aria-pressed="false"><h3>Two passes</h3><p>Easy ones first, then back for the flagged ones.</p><i className="tbar"></i></button>
-              <button type="button" className="tool" data-t="chunk" aria-pressed="false"><h3>Chunk timer</h3><p>A long section, cut into short stretches.</p><i className="tbar"></i></button>
-              <button type="button" className="tool" data-t="streak" aria-pressed="false"><h3>Live streak</h3><p>A little momentum keeps a busy brain in the game.</p><i className="tbar"></i></button>
-              <button type="button" className="tool" data-t="reason" aria-pressed="false"><h3>Why did I miss it?</h3><p>One tap after a miss shows the pattern over time.</p><i className="tbar"></i></button>
-              <button type="button" className="tool" data-t="break" aria-pressed="false"><h3>Planned breaks</h3><p>Focus resets before it runs out.</p><i className="tbar"></i></button>
+            <div className="tools-side">
+              <div className="tool-list" id="toolList">
+                <button type="button" className="tool" data-t="bail" aria-pressed="true"><h3>Bail and bank</h3><p>One tap to skip a stuck question and save it for later.</p><i className="tbar"></i></button>
+                <button type="button" className="tool" data-t="twopass" aria-pressed="false"><h3>Two passes</h3><p>Easy ones first, then back for the flagged ones.</p><i className="tbar"></i></button>
+                <button type="button" className="tool" data-t="chunk" aria-pressed="false"><h3>Chunk timer</h3><p>A long section, cut into short stretches.</p><i className="tbar"></i></button>
+              </div>
+              <div className="tools-also">
+                <h3>Outside the test</h3>
+                <p><b>Drills</b> add a live streak and planned breaks, so focus resets before it runs out.</p>
+                <p><b>After every practice test,</b> one tap tags why each miss happened, and the pattern shows up over time.</p>
+              </div>
             </div>
             <div className="mock focus" id="mock" aria-hidden="true">
-              <div className="m-top"><div><b>Reading</b><div style={{fontSize:'13px',color:'var(--ink-soft)'}}>Question 7 of 36</div></div><em>24:10 left</em></div>
+              <div className="m-top"><div><b>Reading</b><div style={{fontSize:'13px',color:'var(--ink-soft)'}}>Coach Mode · Question 7 of 36</div></div><em>24:10 left</em></div>
               <div className="m-row">
                 <div className="chunks" data-tool="chunk" id="chunks"><i className="done"></i><i className="now"><b></b></i><i></i><i></i></div>
                 <span className="pill" data-tool="twopass" id="passPill">Pass 1 of 2</span>
-                <span className="pill" data-tool="streak" id="streakPill"><span id="streakN">4</span> in a row</span>
               </div>
               <div className="m-body">
                 <div className="passage"><h4>Passage II</h4>When the county closed its last branch library in 1962, Mae Holloway bought a retired bread truck for three hundred dollars. She had no plan beyond a feeling that the books should not stop coming. That winter she built shelves that tilted back, so nothing would slide off on the gravel roads…</div>
@@ -260,8 +263,6 @@ const LandingPage = () => {
               </div>
               <div className="m-foot">
                 <span className="m-btn" data-tool="bail" id="bailBtn">Bail and bank</span>
-                <span className="tags" data-tool="reason" id="tags">Last miss: <span>Careless</span><span className="sel">Time</span><span>Concept</span><span>Trick</span></span>
-                <span className="pill" data-tool="break" id="breakPill">Break after this section</span>
               </div>
             </div>
           </div>

@@ -245,27 +245,22 @@ export function initLanding(root: HTMLElement): () => void {
 
   // ---- ADHD tools ----
   const mock = $('mock');
-  const ORDER = ['bail', 'twopass', 'chunk', 'streak', 'reason', 'break'] as const;
+  // Only the tools that live inside a Coach Mode test (see Simulation.tsx).
+  const ORDER = ['bail', 'twopass', 'chunk'] as const;
   type Tool = (typeof ORDER)[number];
   let tTimers: number[] = [], auto = true, cur = 0, autoTimer: number | null = null, toolsVisible = !hasIO;
   const tAt = (ms: number, fn: () => void) => tTimers.push(later(fn, ms));
   const popEl = (el: Element) => restart(el, 'pop');
-  const tagSpans = () => Array.from($('tags').querySelectorAll('span'));
   function resetMock() {
     tTimers.forEach(cancel); tTimers = [];
     $('mq').classList.remove('out'); $('banked').classList.remove('show'); $('bailBtn').classList.remove('press');
     $('passPill').textContent = 'Pass 1 of 2'; $('passPill').classList.remove('on');
-    $('chunks').classList.remove('go'); $('streakN').textContent = '4';
-    $('breakPill').textContent = 'Break after this section'; $('breakPill').classList.remove('on');
-    tagSpans().forEach((s, i) => s.classList.toggle('sel', i === 1));
+    $('chunks').classList.remove('go');
   }
   const DEMO: Record<Tool, () => void> = {
     bail() { tAt(500, () => $('bailBtn').classList.add('press')); tAt(700, () => { $('bailBtn').classList.remove('press'); $('mq').classList.add('out'); $('banked').classList.add('show'); }); },
     twopass() { tAt(900, () => { $('passPill').textContent = 'Pass 2 of 2, 6 flagged'; $('passPill').classList.add('on'); popEl($('passPill')); }); },
     chunk() { tAt(300, () => $('chunks').classList.add('go')); },
-    streak() { [700, 1700, 2700].forEach((ms, i) => tAt(ms, () => { $('streakN').textContent = String(5 + i); popEl($('streakPill')); })); },
-    reason() { const s = tagSpans(); [0, 2, 3, 1].forEach((k, i) => tAt(500 + i * 800, () => s.forEach((x, j) => x.classList.toggle('sel', j === k)))); },
-    break() { $('breakPill').classList.add('on'); $('breakPill').textContent = 'Break 2:00'; for (let i = 1; i <= 4; i++) tAt(i * 800, () => { $('breakPill').textContent = `Break 1:${String(60 - i).padStart(2, '0')}`; }); },
   };
   const toolBtns = all<HTMLButtonElement>('.tool');
   function tool(t: Tool, fromUser = false) {

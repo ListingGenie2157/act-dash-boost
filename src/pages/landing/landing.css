@@ -143,6 +143,10 @@ html:has(.lp){scroll-behavior:smooth}
 .lp .tool-list{display:grid;gap:4px}
 .lp .tool{display:block;width:100%;text-align:left;background:transparent;border:0;border-radius:14px;padding:14px 18px;cursor:pointer;color:var(--navy);transition:background-color 200ms ease}
 .lp .tool h3{font-size:18px}
+.lp .tools-also{margin-top:28px;padding:20px 18px 0;border-top:1.5px solid var(--contour)}
+.lp .tools-also h3{font-size:16px;color:var(--ink-soft)}
+.lp .tools-also p{font-size:16px;color:var(--ink-soft);margin-top:10px;line-height:1.5}
+.lp .tools-also b{color:var(--navy)}
 .lp .tool p{font-size:16px;color:var(--ink-soft);margin-top:4px;display:none}
 .lp .tool[aria-pressed="true"]{background:var(--sky)}
 .lp .tool[aria-pressed="true"] p{display:block}
@@ -426,6 +430,8 @@ html:has(.lp){scroll-behavior:smooth}
   .lp .bubble{margin-bottom:84px;max-width:230px;font-size:15px}
   .lp .demo-foot{padding-left:96px}
   .lp .mock{position:relative;top:0}
+  .lp .tools-side{display:contents}
+  .lp .tools-also{order:1;margin-top:0}
   .lp .never,.lp .also,.lp .plans{grid-template-columns:1fr}
   .lp .plan + .plan{padding-left:0;border-left:0;border-top:1px solid var(--contour)}
   .lp .story-body{grid-template-columns:1fr;gap:0}
