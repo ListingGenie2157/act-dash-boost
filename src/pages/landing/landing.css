@@ -382,9 +382,9 @@ html:has(.lp){scroll-behavior:smooth}
 .lp .tmsg.show{opacity:1;transform:none}
 .lp .tmsg.me{align-self:flex-end;background:var(--orange-soft);border-radius:14px 14px 4px 14px}
 .lp .tmsg.ai{align-self:flex-start;background:var(--sky);border-radius:14px 14px 14px 4px}
-.lp .dots{display:inline-flex;gap:4px;padding:6px 0}
-.lp .dots i{width:6px;height:6px;border-radius:50%;background:var(--contour);animation:lp-dot 1s infinite}
-.lp .dots i:nth-child(2){animation-delay:.15s}.lp .dots i:nth-child(3){animation-delay:.3s}
+.lp .tmsg .dots{display:inline-flex;gap:4px;padding:6px 0}
+.lp .tmsg .dots i{width:6px;height:6px;border-radius:50%;background:var(--contour);animation:lp-dot 1s infinite}
+.lp .tmsg .dots i:nth-child(2){animation-delay:.15s}.lp .tmsg .dots i:nth-child(3){animation-delay:.3s}
 .lp .tmsg.typed .dots{display:none}
 @keyframes lp-dot{0%,100%{opacity:.3}50%{opacity:1}}
 

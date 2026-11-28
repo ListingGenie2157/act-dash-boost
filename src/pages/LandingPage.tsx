@@ -190,7 +190,7 @@ const LandingPage = () => {
             <div className="feat" id="fTutor">
               <div>
                 <h3>An AI tutor that teaches, not tells</h3>
-                <p>It knows the question, skill and section your teen is on. It explains and asks questions back, but never gives the answer to the question in front of them.</p>
+                <p>Open it from any lesson. It knows the skill and the problem your teen is on, asks questions back, and only walks through a full solution after they’ve tried a step themselves.</p>
               </div>
               <div className="fviz tviz" aria-hidden="true">
                 <div className="tmsg me" id="tMe"></div>
@@ -216,7 +216,7 @@ const LandingPage = () => {
       <section className="says" id="ledge">
         <div className="wrap">
           <h2>Ledge coaches the habit, never the answer.</h2>
-          <p className="intro">Ledge rides along in every coached drill and practice test. He watches the same things a good tutor would, like time on the question, time left in the section and which pass they’re on, and speaks up at the moment it matters. He isn’t perfect either. He drifts off now and then, catches himself and laughs about it, then nudges your teen back on track. Tap a moment to hear what he says.</p>
+          <p className="intro">Ledge rides along in every Coach Mode practice test. He watches the same things a good tutor would, like time on the question, time left in the section and which pass they’re on, and speaks up at the moment it matters. He isn’t perfect either. He drifts off now and then, catches himself and laughs about it, then nudges your teen back on track. Tap a moment to hear what he says.</p>
           <div className="says-grid">
             <div className="moments" id="moments"></div>
             <div className="stage2" id="stage2">
@@ -271,11 +271,11 @@ const LandingPage = () => {
       
       <section className="route">
         <div className="wrap">
-          <h2>A plan that knows the test date and rebuilds itself every night.</h2>
-          <p className="intro">Tell Preppit the test date and how much time your teen has. It plans every day and adjusts every night.</p>
+          <h2>A plan built from what your teen gets right and wrong.</h2>
+          <p className="intro">Tell Preppit the test date and how much time your teen has each day. Every night it looks at what they practiced, which skills are solid and which are still shaky, and rebuilds the week ahead around that.</p>
           <div className="trail" id="trail">
             <div className="trail-line"></div><div className="trail-fill" id="trailFill"></div>
-            <div className="stop"><div><span className="when">Day one</span><h3>A diagnostic finds the starting point</h3><p>Quick (about 35 minutes) or thorough. It sorts all 120 skills.</p></div>
+            <div className="stop"><div><span className="when">Day one</span><h3>A diagnostic finds the starting point</h3><p>Quick (36 questions, about 35 minutes) or thorough, section by section. Either one shows which skills are solid, shaky or need work.</p></div>
               <div className="viz" aria-hidden="true"><div className="dots" id="skillDots"></div><div className="key"><span><i style={{background:'#18264A'}}></i>Solid</span><span><i style={{background:'#8FA8CF'}}></i>Shaky</span><span><i style={{background:'#FF6B1A'}}></i>Needs work</span></div></div></div>
             <div className="stop"><div><span className="when">Every day</span><h3>Short tasks, only where they’re needed</h3><p>Sized to the minutes they have each day.</p></div>
               <div className="viz" aria-hidden="true"><div className="today"><b>Today</b><div className="task"><i></i>Lesson: comma rules<span>12 min</span></div><div className="task"><i></i>Drill: linear equations<span>8 min</span></div><div className="task"><i></i>Review: missed questions<span>10 min</span></div></div></div></div>
@@ -296,7 +296,7 @@ const LandingPage = () => {
               <h2>You see the progress without having to ask.</h2>
               <p>The parent portal shows what your teen did this week, which skills are moving and how their practice tests went. You don’t need to check on them or nag.</p>
               <h3>Rewards you choose</h3>
-              <p>Set your own rewards for streaks or score goals, like picking dinner after a five-day streak. Your teen earns them, and you approve them.</p>
+              <p>Set cash rewards for a study streak, finished drills or practice tests, like $5 for a five-day streak. Your teen earns them, and you approve them.</p>
               <h3>Extended time, supported</h3>
               <p>If your teen has 1.5× or 2× extended time, practice tests run on the same clock they’ll get on test day.</p>
             </div>
@@ -308,7 +308,7 @@ const LandingPage = () => {
                 <div><span>Timed sections finished</span><b>3</b></div>
                 <div><span>Skills moved up</span><b>Comma rules, Linear equations</b></div>
               </div>
-              <div className="reward"><div><small>Reward earned</small>5-day streak: pick Friday dinner</div><button type="button" id="approve">Approve</button></div>
+              <div className="reward"><div><small>Reward earned</small>5-day streak: $5.00</div><button type="button" id="approve">Approve</button></div>
             </div>
           </div>
         </div>
