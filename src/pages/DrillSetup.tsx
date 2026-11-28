@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
+import { getTimeMultiplier } from '@/utils/accommodations';
 import { reportError } from '@/lib/errorReporter';
 import { useWeakAreasDb } from '@/hooks/useWeakAreasDb';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
@@ -31,6 +32,12 @@ export default function DrillSetup() {
   const [selectedSkill, setSelectedSkill] = useState<string>('');
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [timeLimit, setTimeLimit] = useState<number>(450); // 7.5 minutes default
+  const [timeMultiplier, setTimeMultiplier] = useState(1);
+  useEffect(() => {
+    let cancelled = false;
+    getTimeMultiplier().then((m) => { if (!cancelled) setTimeMultiplier(m); });
+    return () => { cancelled = true; };
+  }, []);
   const [runStyle, setRunStyle] = useState<RunStyle>(RUN_STYLES[0]);
   const [skills, setSkills] = useState<SkillOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -350,6 +357,11 @@ export default function DrillSetup() {
                 <Clock className="h-3 w-3" />
                 ACT averages 45 seconds per question
               </p>
+              {timeMultiplier !== 1 && timeLimit > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  With your {timeMultiplier}× extended time, the clock runs {Math.round((timeLimit * timeMultiplier) / 60 * 10) / 10} minutes.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>

@@ -61,6 +61,30 @@ describe('stuck rules', () => {
     expect(pick(later)?.prompt.id).toBe('U-05');
   });
 
+  it('extended time scales the stuck thresholds', () => {
+    const ext = { totalSec: 4500, timeLeftSec: 4000, timeMultiplier: 1.5 };
+    // 140 s is past 2x target at standard time, but not at 1.5x (2 x 67 x 1.5 = 201 s)
+    expect(pick(ctx({ ...ext, timeOnQuestionSec: 140 }))?.prompt.id).not.toBe('U-05');
+    expect(pick(ctx({ ...ext, timeOnQuestionSec: 205 }))?.prompt.id).toBe('U-05');
+    expect(pick(ctx({ ...ext, timeOnQuestionSec: 305 }))?.prompt.id).toBe('U-06');
+  });
+
+  it('extended time keeps the spoken minutes true', () => {
+    const sci = { section: 'SCI' as const, total: 40, totalSec: 3600, timeLeftSec: 3000, q: q({ firstOfPassage: true }) };
+    const seen: ShownLine[] = [{ id: 'S-03', key: 'S-03:1', kind: 'pace', qid: 'q1', atSec: 0, text: '' }];
+    expect(pick(ctx({ ...sci, timeMultiplier: 1.5, timeOnQuestionSec: 181 }), seen)?.text).toBe('Three minutes reading. Jump to the questions.');
+    expect(pick(ctx({ ...sci, timeMultiplier: 1, timeOnQuestionSec: 121 }), seen)?.text).toBe('Two minutes reading. Jump to the questions.');
+  });
+
+  it('points report uses the extended-time target', () => {
+    const rq = (n: number, timeSec: number): ReportQuestion => ({
+      id: `q${n}`, number: n, difficulty: 'Medium', timeSec, answered: true, correct: true, flagged: false, answeredOnPassTwo: false,
+    });
+    const qs = [rq(1, 160), rq(2, 50), rq(3, 50)];
+    expect(buildPointsReport('MATH', qs).sinks.map((s) => s.number)).toEqual([1]);
+    expect(buildPointsReport('MATH', qs, 1.5).sinks).toEqual([]);
+  });
+
   it('English nudges at 60 s with E-14', () => {
     expect(pick(ctx({ section: 'EN', total: 50, totalSec: 2100, timeLeftSec: 1700, timeOnQuestionSec: 61 }))?.prompt.id).toBe('E-14');
   });

@@ -82,6 +82,8 @@ interface Passage {
 interface SessionData {
   session_id: string;
   time_limit_sec: number;
+  /** Extended time the server applied: 1, 1.5 or 2. */
+  time_multiplier: number;
   questions: Question[];
   passages: Record<string, Passage>;
 }
@@ -168,6 +170,7 @@ export default function Simulation() {
     crossedOut,
     deadlineMs,
     totalSec: sessionData?.time_limit_sec || 0,
+    timeMultiplier: sessionData?.time_multiplier ?? 1,
     pass: currentPass === 'deep' ? 'deep' : 'quick',
     letter: guessLetter,
   });
@@ -309,6 +312,7 @@ export default function Simulation() {
       if (error) throw error;
 
       const { session_id, time_limit_sec } = data;
+      const time_multiplier = data.time_multiplier === 1.5 || data.time_multiplier === 2 ? data.time_multiplier : 1;
 
       // Fetch questions and passages
       const { data: fetchData, error: fetchError } = await supabase.functions.invoke('session-fetch', {
@@ -323,6 +327,7 @@ export default function Simulation() {
       setSessionData({
         session_id,
         time_limit_sec,
+        time_multiplier,
         questions,
         passages
       });
@@ -515,7 +520,7 @@ export default function Simulation() {
           flagged: flaggedEver.current.has(q.id),
           answeredOnPassTwo: answeredOnPassTwo.current.has(q.id),
         }));
-        pointsReport = buildPointsReport(coachSection, reportQuestions);
+        pointsReport = buildPointsReport(coachSection, reportQuestions, sessionData.time_multiplier);
       }
 
       // Map snake_case edge fn response → camelCase SimulationSummary expected by results page

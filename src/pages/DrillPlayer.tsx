@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { getTimeMultiplier } from '@/utils/accommodations';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { DrillComponent, type DrillResult } from '@/components/DrillComponent';
 import { getBankAnswer, BANK_FORM_IDS } from '@/lib/bank';
@@ -39,6 +40,9 @@ export default function DrillPlayer() {
           navigate('/login');
           return;
         }
+
+        // Extended time scales the drill clock the same way it scales practice tests
+        const drillTimeLimit = Math.round(timeLimit * (await getTimeMultiplier()));
 
         const drillFormId = DRILL_FORM_BY_SUBJECT[subject];
 
@@ -170,7 +174,7 @@ export default function DrillPlayer() {
               id: `drill-${Date.now()}`,
               subject: subject as 'Math' | 'English',
               title: 'Missed Questions Review',
-              timeLimit: timeLimit,
+              timeLimit: drillTimeLimit,
               questions,
             };
 
@@ -221,7 +225,7 @@ export default function DrillPlayer() {
           id: `drill-${Date.now()}`,
           subject: subject as 'Math' | 'English',
           title: mode === 'weak' ? 'Weak Areas Focus' : mode === 'skill' ? 'Skill Practice' : 'Mixed Review',
-          timeLimit: timeLimit,
+          timeLimit: drillTimeLimit,
           questions,
         };
 

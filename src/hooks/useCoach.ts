@@ -45,6 +45,8 @@ interface UseCoachParams {
   crossedOut: Record<string, string[]>;
   deadlineMs: number | null;
   totalSec: number;
+  /** Extended time: 1, 1.5 or 2. */
+  timeMultiplier?: number;
   pass: 'quick' | 'deep';
   letter: string | null;
 }
@@ -189,6 +191,7 @@ export function useCoach(p: UseCoachParams) {
       letter: formatLetter(cur.letter, cur.section),
       event,
       flaggedUnanswered,
+      timeMultiplier: cur.timeMultiplier ?? 1,
     };
   }, [coachQuestions]);
 

@@ -56,6 +56,8 @@ export interface CoachContext {
   event: CoachEvent | null;
   /** Flagged questions not yet answered, for the pass-two sink rule. */
   flaggedUnanswered: number;
+  /** Extended time (1, 1.5 or 2). Every "too long on this question" threshold scales by it. */
+  timeMultiplier?: number;
 }
 
 type Vars = Record<string, string | number>;
@@ -81,11 +83,24 @@ export interface CoachPrompt {
 
 /* ---------------------------------------------------------------- helpers */
 
-const target = (c: CoachContext) => TARGET_SEC[c.section];
+/** Seconds, scaled for extended time. */
+const sec = (c: CoachContext, n: number) => n * (c.timeMultiplier ?? 1);
+const target = (c: CoachContext) => sec(c, TARGET_SEC[c.section]);
+const WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+/** "Four minutes", "Six minutes": the scaled threshold, said the way the sheet says it. */
+const minutesWord = (c: CoachContext, baseSec: number) => {
+  const m = Math.round(sec(c, baseSec) / 60);
+  return `${WORDS[m] ?? m} minutes`;
+};
+/** "90 seconds" at standard time, whole minutes once extended time pushes it past two minutes. */
+const durationLabel = (c: CoachContext, baseSec: number) => {
+  const t = sec(c, baseSec);
+  return t < 120 ? `${Math.round(t)} seconds` : `${Math.round(t / 60)} minutes`;
+};
 const frac = (c: CoachContext) => (c.totalSec > 0 ? c.elapsedSec / c.totalSec : 0);
 /** Time on question, minus the Reading passage allowance on a passage's first question. */
 const stuckSec = (c: CoachContext) =>
-  c.timeOnQuestionSec - (c.section === 'RD' && c.q.firstOfPassage ? READING_PASSAGE_ALLOWANCE_SEC : 0);
+  c.timeOnQuestionSec - (c.section === 'RD' && c.q.firstOfPassage ? sec(c, READING_PASSAGE_ALLOWANCE_SEC) : 0);
 const skill = (c: CoachContext, ...prefixes: string[]) => {
   const s = c.q.skillCode ?? '';
   return prefixes.some((p) => s === p || s.startsWith(`${p}.`) || (p.endsWith('.') && s.startsWith(p)));
@@ -355,7 +370,7 @@ export const COACH_PROMPTS: CoachPrompt[] = [
   {
     id: 'E-14', sections: ['EN'], priority: 'High', kind: 'behavior', once: 'question', max: 99,
     strategy: 'Move on when stuck', lines: ['Two sound right? Shorter one. Move on.'],
-    when: (c) => !c.answered && c.timeOnQuestionSec >= 60 && c.timeOnQuestionSec < 2 * target(c),
+    when: (c) => !c.answered && c.timeOnQuestionSec >= sec(c, 60) && c.timeOnQuestionSec < 2 * target(c),
   },
   {
     id: 'E-15', sections: ['EN'], priority: 'Medium', kind: 'question', once: 'question',
@@ -368,8 +383,10 @@ export const COACH_PROMPTS: CoachPrompt[] = [
   // ---------- Math ----------
   {
     id: 'M-03', sections: ['MATH'], priority: 'Medium', kind: 'behavior', once: 'question', max: 3,
-    strategy: "Don't overthink", lines: ['Early question, over 90 seconds. Overthinking?'],
-    when: (c) => c.q.ord <= 15 && !c.answered && c.timeOnQuestionSec > 90 && c.timeOnQuestionSec < 2 * target(c),
+    strategy: "Don't overthink", lines: ['Early question, over {duration}. Overthinking?'],
+    when: (c) => c.q.ord <= 15 && !c.answered && c.timeOnQuestionSec > sec(c, 90) && c.timeOnQuestionSec < 2 * target(c) && {
+      duration: durationLabel(c, 90),
+    },
   },
   {
     id: 'M-04', sections: ['MATH'], priority: 'High', kind: 'question', once: 'question',
@@ -419,13 +436,13 @@ export const COACH_PROMPTS: CoachPrompt[] = [
   {
     id: 'M-12', sections: ['MATH'], priority: 'Medium', kind: 'behavior', once: 'question', max: 2,
     strategy: 'Trap answers', lines: ['Late question, fast answer. Check for a trap.'],
-    when: (c) => c.event === 'answer' && c.q.ord >= 35 && (c.recentAnswerSecs.at(-1) ?? 99) < 20,
+    when: (c) => c.event === 'answer' && c.q.ord >= 35 && (c.recentAnswerSecs.at(-1) ?? 999) < sec(c, 20),
   },
   {
     id: 'M-13', sections: ['MATH'], priority: 'Low', kind: 'behavior', once: 'question', max: 2,
     strategy: 'Use your tools', lines: ['Calculator for the arithmetic. Brain for the thinking.'],
     when: (c) =>
-      c.q.calculatorAllowed && !c.calculatorOpenedHere && !c.answered && c.timeOnQuestionSec >= 45 &&
+      c.q.calculatorAllowed && !c.calculatorOpenedHere && !c.answered && c.timeOnQuestionSec >= sec(c, 45) &&
       /\d{3,}|\d\.\d|\d\s*[×x*]\s*\d/.test(qText(c)),
   },
 
@@ -437,8 +454,8 @@ export const COACH_PROMPTS: CoachPrompt[] = [
   },
   {
     id: 'R-04', sections: ['RD'], priority: 'High', kind: 'behavior', once: 'passage', max: 4,
-    strategy: "Don't over-read", lines: ['Four minutes reading. Start the questions.'],
-    when: (c) => c.q.firstOfPassage && !c.answered && c.timeOnQuestionSec >= 240,
+    strategy: "Don't over-read", lines: ['{minutes} reading. Start the questions.'],
+    when: (c) => c.q.firstOfPassage && !c.answered && c.timeOnQuestionSec >= sec(c, 240) && { minutes: minutesWord(c, 240) },
   },
   {
     id: 'R-05', sections: ['RD'], priority: 'High', kind: 'question', once: 'question',
@@ -515,8 +532,8 @@ export const COACH_PROMPTS: CoachPrompt[] = [
   },
   {
     id: 'S-04', sections: ['SCI'], priority: 'High', kind: 'behavior', once: 'passage', max: 7,
-    strategy: 'Questions first', lines: ['Two minutes reading. Jump to the questions.'],
-    when: (c) => c.q.firstOfPassage && !c.answered && c.timeOnQuestionSec >= 120,
+    strategy: 'Questions first', lines: ['{minutes} reading. Jump to the questions.'],
+    when: (c) => c.q.firstOfPassage && !c.answered && c.timeOnQuestionSec >= sec(c, 120) && { minutes: minutesWord(c, 120) },
   },
   {
     id: 'S-05', sections: ['SCI'], priority: 'Medium', kind: 'pace', once: 'passage', max: 1,

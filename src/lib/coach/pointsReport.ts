@@ -41,8 +41,8 @@ function median(xs: number[]): number {
 
 const isEasyOrMedium = (d?: string | null) => ['easy', 'medium'].includes((d ?? '').toLowerCase());
 
-export function buildPointsReport(section: CoachSection, questions: ReportQuestion[]): PointsReport {
-  const targetSec = TARGET_SEC[section];
+export function buildPointsReport(section: CoachSection, questions: ReportQuestion[], timeMultiplier = 1): PointsReport {
+  const targetSec = Math.round(TARGET_SEC[section] * timeMultiplier);
 
   const sinkPool = questions
     .filter((q) => q.timeSec > 2 * targetSec)
