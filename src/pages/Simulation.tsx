@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { FormPicker } from '@/components/FormPicker';
@@ -30,9 +30,12 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { useTestCompanion } from '@/hooks/useTestCompanion';
-import { TestCompanion } from '@/components/TestCompanion';
-import { Loader2, Home, Flag } from 'lucide-react';
+import { useCoach } from '@/hooks/useCoach';
+import { LedgeLine } from '@/components/LedgeLine';
+import { TestCalculator } from '@/components/calculator/TestCalculator';
+import { buildPointsReport, type ReportQuestion } from '@/lib/coach/pointsReport';
+import { toCoachSection } from '@/lib/coach/pace';
+import { Loader2, Home, Flag, Calculator } from 'lucide-react';
 import { BailBankButton } from '@/components/BailBankButton';
 import { toast as sonnerToast } from 'sonner';
 
@@ -53,6 +56,8 @@ interface Question {
   reference_number?: number | null;
   position_in_passage?: number | null;
   calculator_allowed?: boolean | null;
+  skill_code?: string | null;
+  difficulty?: string | null;
 }
 
 interface MarkedTextReference {
@@ -102,6 +107,18 @@ export default function Simulation() {
   const [loading, setLoading] = useState(false);
   const [showExitDialog, setShowExitDialog] = useState(false);
   const [questionStartTime, setQuestionStartTime] = useState<number>(Date.now());
+  // When the section clock hits zero (wall-clock ms). The timer bars count down on their own.
+  const [deadlineMs, setDeadlineMs] = useState<number | null>(null);
+  const [crossedOut, setCrossedOut] = useState<Record<string, string[]>>({});
+  const [calculatorOpen, setCalculatorOpen] = useState(false);
+  const [guessLetter, setGuessLetter] = useState<string | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  // For "Where your points are hidden"
+  const timeByQuestion = useRef<Record<string, number>>({});
+  const visitStartedAt = useRef<number>(Date.now());
+  const flaggedEver = useRef<Set<string>>(new Set());
+  const answeredOnPassTwo = useRef<Set<string>>(new Set());
   
   // Failed answer queue for retry on finish
   const [failedSaves, setFailedSaves] = useState<Array<{
@@ -121,8 +138,17 @@ export default function Simulation() {
         newSet.delete(questionId);
       } else {
         newSet.add(questionId);
+        flaggedEver.current.add(questionId);
       }
       return newSet;
+    });
+  }, []);
+
+  const handleToggleCrossOut = useCallback((questionId: string, letter: string) => {
+    setCrossedOut(prev => {
+      const cur = prev[questionId] ?? [];
+      const next = cur.includes(letter) ? cur.filter(l => l !== letter) : [...cur, letter];
+      return { ...prev, [questionId]: next };
     });
   }, []);
 
@@ -130,18 +156,20 @@ export default function Simulation() {
   const flaggedCount = flaggedQuestions.size;
   const answeredCount = Object.keys(answers).length;
 
-  // Test Companion for coached mode
-  const companion = useTestCompanion({
+  // Coach Mode: Ledge's lines (see src/lib/coach and the founder's prompt master list)
+  const coach = useCoach({
     enabled: isCoachMode,
     section: selectedSection,
-    currentQuestionIndex,
-    totalQuestions: sessionData?.questions.length || 0,
-    totalTimeLeftSec: timeLeft,
-    totalTimeSec: sessionData?.time_limit_sec || 0,
-    hasAnswer: sessionData ? !!answers[sessionData.questions[currentQuestionIndex]?.id] : false,
-    answeredCount,
-    flaggedCount,
-    currentPass,
+    questions: sessionData?.questions ?? [],
+    passages: sessionData?.passages ?? {},
+    currentIndex: currentQuestionIndex,
+    answers,
+    flagged: flaggedQuestions,
+    crossedOut,
+    deadlineMs,
+    totalSec: sessionData?.time_limit_sec || 0,
+    pass: currentPass === 'deep' ? 'deep' : 'quick',
+    letter: guessLetter,
   });
 
   // Two-Pass transition detection (Coached Mode)
@@ -164,18 +192,21 @@ export default function Simulation() {
       // Find first flagged question to navigate to
       const firstFlaggedIndex = sessionData.questions.findIndex(q => flaggedQuestions.has(q.id));
       
+      // Ledge says "End reached. Flagged ones now, easiest first." (U-22); no pop-up here.
       if (firstFlaggedIndex !== -1) {
-        sonnerToast.info('🔍 Deep Dive Mode activated! Review your flagged questions.', {
-          duration: 5000,
-        });
         navigateToQuestion(firstFlaggedIndex);
-      } else {
-        sonnerToast.info('🔍 Deep Dive Mode - Review any questions you want to revisit.', {
-          duration: 4000,
-        });
       }
     }
   }, [isCoachMode, currentPass, currentQuestionIndex, sessionData, flaggedCount, timeLeft, hasTransitionedToDeep, flaggedQuestions]);
+
+  // Keep the calculator panel just below the sticky test header
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setHeaderHeight(el.getBoundingClientRect().height));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [state, sessionData]);
 
   // Explicit auth header helper (temporary until we confirm automatic header attach works reliably on all browsers)
   const getAuthHeaders = async (): Promise<Record<string, string>> => {
@@ -308,9 +339,15 @@ export default function Simulation() {
         const elapsed = Math.floor((Date.now() - startedAt) / 1000);
         const remaining = Math.max(0, time_limit_sec - elapsed);
         setTimeLeft(remaining);
+        setDeadlineMs(Date.now() + remaining * 1000);
       } else {
         setTimeLeft(time_limit_sec);
+        setDeadlineMs(Date.now() + time_limit_sec * 1000);
       }
+      timeByQuestion.current = {};
+      visitStartedAt.current = Date.now();
+      flaggedEver.current = new Set();
+      answeredOnPassTwo.current = new Set();
       
       setState('active');
 
@@ -381,10 +418,24 @@ export default function Simulation() {
   }, [sessionData, questionStartTime]);
 
   const handleAnswerSelect = (questionId: string, answer: string) => {
+    // Picking a crossed-out choice brings it back
+    setCrossedOut(prev => (prev[questionId]?.includes(answer)
+      ? { ...prev, [questionId]: prev[questionId].filter(l => l !== answer) }
+      : prev));
+    if (currentPass === 'deep') answeredOnPassTwo.current.add(questionId);
     submitAnswer(questionId, answer);
   };
 
+  const recordVisitTime = () => {
+    const q = sessionData?.questions[currentQuestionIndex];
+    if (!q) return;
+    const now = Date.now();
+    timeByQuestion.current[q.id] = (timeByQuestion.current[q.id] ?? 0) + (now - visitStartedAt.current);
+    visitStartedAt.current = now;
+  };
+
   const navigateToQuestion = (index: number) => {
+    recordVisitTime();
     setCurrentQuestionIndex(index);
     setQuestionStartTime(Date.now()); // Reset timer for new question
   };
@@ -401,8 +452,15 @@ export default function Simulation() {
     }
   };
 
+  /** Submit button: in Coach Mode, Ledge may warn first (blanks, time left); a second tap submits. */
+  const requestFinish = () => {
+    if (isCoachMode && !coach.requestSubmit()) return;
+    finishSession();
+  };
+
   const finishSession = async () => {
     if (!sessionData) return;
+    recordVisitTime();
 
     setLoading(true);
     try {
@@ -442,6 +500,24 @@ export default function Simulation() {
 
       if (error) throw error;
 
+      // "Where your points are hidden", from this test's own times and answers
+      const coachSection = toCoachSection(selectedSection);
+      let pointsReport = null;
+      if (coachSection) {
+        const missedIds = new Set<string>((data.missed_questions || []).map((m: { question_id: string }) => m.question_id));
+        const reportQuestions: ReportQuestion[] = sessionData.questions.map((q, i) => ({
+          id: q.id,
+          number: i + 1,
+          difficulty: q.difficulty ?? null,
+          timeSec: (timeByQuestion.current[q.id] ?? 0) / 1000,
+          answered: !!answers[q.id],
+          correct: !!answers[q.id] && !missedIds.has(q.id),
+          flagged: flaggedEver.current.has(q.id),
+          answeredOnPassTwo: answeredOnPassTwo.current.has(q.id),
+        }));
+        pointsReport = buildPointsReport(coachSection, reportQuestions);
+      }
+
       // Map snake_case edge fn response → camelCase SimulationSummary expected by results page
       navigate('/simulation-results', { 
         state: { 
@@ -452,6 +528,9 @@ export default function Simulation() {
           avgTimeMs: data.summary.avg_time_ms,
           perSkill: data.per_skill,
           missedQuestions: data.missed_questions || [],
+          coached: isCoachMode,
+          pointsReport,
+          coachLog: isCoachMode ? coach.log : [],
         }
       });
 
@@ -482,8 +561,11 @@ export default function Simulation() {
     setState('start-dialog');
   };
 
-  const handleStartTest = (coached: boolean) => {
+  const handleStartTest = (coached: boolean, letter: string | null = null) => {
     setIsCoachMode(coached);
+    setGuessLetter(coached ? letter : null);
+    setCrossedOut({});
+    setCalculatorOpen(false);
     setState('loading');
     startSession(selectedForm, selectedSection, coached);
   };
@@ -556,11 +638,8 @@ export default function Simulation() {
 
     return (
       <div className="min-h-screen bg-background">
-        {/* Test Companion Badge */}
-        <TestCompanion enabled={isCoachMode} tipCount={companion.tipCount} />
-
         {/* Header with Timer */}
-        <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
+        <div ref={headerRef} className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
           <div className="container mx-auto px-4 py-3">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center space-x-4">
@@ -584,6 +663,7 @@ export default function Simulation() {
                     questionId={currentQuestion.id}
                     currentAnswer={answers[currentQuestion.id]}
                     choices={['A', 'B', 'C', 'D']}
+                    guessLetter={guessLetter}
                     isLastQuestion={currentQuestionIndex === sessionData.questions.length - 1}
                     onAutoGuess={handleAnswerSelect}
                     onFlag={(qId) => {
@@ -592,8 +672,23 @@ export default function Simulation() {
                       }
                     }}
                     onNext={handleNext}
-                    onSubmit={finishSession}
+                    onSubmit={requestFinish}
                   />
+                )}
+                {/* Calculator - Math only */}
+                {selectedSection === 'MATH' && (
+                  <Button
+                    variant={calculatorOpen ? 'default' : 'outline'}
+                    size="sm"
+                    aria-pressed={calculatorOpen}
+                    onClick={() => {
+                      if (!calculatorOpen) coach.markCalculatorOpened();
+                      setCalculatorOpen(o => !o);
+                    }}
+                  >
+                    <Calculator className="h-4 w-4 mr-2" />
+                    Calculator
+                  </Button>
                 )}
                 {/* Two-Pass Indicator - Coached Mode Only */}
                 {isCoachMode && (
@@ -609,6 +704,12 @@ export default function Simulation() {
                 </div>
               </div>
             </div>
+            {/* Ledge: still icon, one fading line (Coach Mode only) */}
+            {isCoachMode && (
+              <div className="mb-2">
+                <LedgeLine line={coach.line} />
+              </div>
+            )}
             {/* Chunk Timer for Coached Mode, Standard Timer otherwise */}
             {isCoachMode ? (
               <ChunkTimerBar
@@ -631,7 +732,7 @@ export default function Simulation() {
         </div>
 
         {/* Main Content */}
-        <div className={isEnglishSection || isPassageSection ? '' : 'container mx-auto px-4 py-6'}>
+        <div className={`${isEnglishSection || isPassageSection ? '' : 'container mx-auto px-4 py-6'} ${calculatorOpen ? 'sm:pr-[420px]' : ''}`}>
           {isEnglishSection ? (
             <EnglishPassageLayout
               questions={sessionData.questions}
@@ -642,9 +743,11 @@ export default function Simulation() {
               onQuestionChange={navigateToQuestion}
               onNext={handleNext}
               onPrevious={handlePrevious}
-              onSubmit={finishSession}
+              onSubmit={requestFinish}
               flaggedQuestions={flaggedQuestions}
               onToggleFlag={handleToggleFlag}
+              crossedOut={crossedOut}
+              onToggleCrossOut={handleToggleCrossOut}
             />
           ) : isPassageSection ? (
             <PassageLayout
@@ -656,9 +759,11 @@ export default function Simulation() {
               onQuestionChange={navigateToQuestion}
               onNext={handleNext}
               onPrevious={handlePrevious}
-              onSubmit={finishSession}
+              onSubmit={requestFinish}
               flaggedQuestions={flaggedQuestions}
               onToggleFlag={handleToggleFlag}
+              crossedOut={crossedOut}
+              onToggleCrossOut={handleToggleCrossOut}
             />
           ) : (
             <div className="max-w-4xl mx-auto">
@@ -670,10 +775,12 @@ export default function Simulation() {
                 onAnswerSelect={handleAnswerSelect}
                 onNext={handleNext}
                 onPrevious={handlePrevious}
-                onSubmit={finishSession}
+                onSubmit={requestFinish}
                 showCalculatorBadge={selectedSection === 'MATH'}
                 isFlagged={flaggedQuestions.has(currentQuestion.id)}
                 onToggleFlag={handleToggleFlag}
+                crossedOut={crossedOut[currentQuestion.id]}
+                onToggleCrossOut={handleToggleCrossOut}
               />
             </div>
           )}
@@ -707,6 +814,10 @@ export default function Simulation() {
               </div>
             </Card>
           </div>
+        )}
+
+        {selectedSection === 'MATH' && (
+          <TestCalculator open={calculatorOpen} onClose={() => setCalculatorOpen(false)} top={headerHeight} />
         )}
 
         <AlertDialog open={showExitDialog} onOpenChange={setShowExitDialog}>

@@ -4,6 +4,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Flag } from 'lucide-react';
+import { CrossOutButton } from './QuestionCard';
 
 interface Question {
   id: string;
@@ -38,6 +39,8 @@ interface EnglishPassageLayoutProps {
   onSubmit: () => void;
   flaggedQuestions?: Set<string>;
   onToggleFlag?: (questionId: string) => void;
+  crossedOut?: Record<string, string[]>;
+  onToggleCrossOut?: (questionId: string, letter: string) => void;
 }
 
 export function EnglishPassageLayout({
@@ -52,6 +55,8 @@ export function EnglishPassageLayout({
   onSubmit,
   flaggedQuestions = new Set(),
   onToggleFlag,
+  crossedOut = {},
+  onToggleCrossOut,
 }: EnglishPassageLayoutProps) {
   const questionRefs = useRef<Record<number, HTMLDivElement | null>>({});
   const passageRef = useRef<HTMLDivElement | null>(null);
@@ -283,27 +288,39 @@ export function EnglishPassageLayout({
                     onValueChange={(value) => onAnswerSelect(q.id, value)}
                     className="space-y-2"
                   >
-                    {choices.map((choice) => (
-                      <div 
-                        key={choice.value} 
-                        className={`flex items-start space-x-2 p-2 rounded hover:bg-muted/50 transition-colors ${
-                          answers[q.id] === choice.value ? 'bg-primary/10' : ''
-                        }`}
-                      >
-                        <RadioGroupItem
-                          value={choice.value}
-                          id={`${q.id}-${choice.value}`}
-                          className="mt-0.5"
-                        />
-                        <Label
-                          htmlFor={`${q.id}-${choice.value}`}
-                          className="flex-1 cursor-pointer text-sm leading-relaxed"
+                    {choices.map((choice) => {
+                      const isCrossed = (crossedOut[q.id] ?? []).includes(choice.value);
+                      return (
+                        <div 
+                          key={choice.value} 
+                          className={`flex items-start space-x-2 p-2 rounded hover:bg-muted/50 transition-colors ${
+                            answers[q.id] === choice.value ? 'bg-primary/10' : ''
+                          }`}
                         >
-                          <span className="font-semibold mr-2">{choice.letter}.</span>
-                          {choice.label}
-                        </Label>
-                      </div>
-                    ))}
+                          <RadioGroupItem
+                            value={choice.value}
+                            id={`${q.id}-${choice.value}`}
+                            className="mt-0.5"
+                          />
+                          <Label
+                            htmlFor={`${q.id}-${choice.value}`}
+                            className={`flex-1 cursor-pointer text-sm leading-relaxed ${
+                              isCrossed ? 'line-through decoration-2 text-muted-foreground' : ''
+                            }`}
+                          >
+                            <span className="font-semibold mr-2">{choice.letter}.</span>
+                            {choice.label}
+                          </Label>
+                          {onToggleCrossOut && (
+                            <CrossOutButton
+                              letter={choice.letter}
+                              crossed={isCrossed}
+                              onToggle={() => onToggleCrossOut(q.id, choice.value)}
+                            />
+                          )}
+                        </div>
+                      );
+                    })}
                   </RadioGroup>
                 </div>
               );

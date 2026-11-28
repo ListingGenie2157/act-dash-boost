@@ -1,13 +1,17 @@
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Clock, Play, Sparkles, Brain, Target } from 'lucide-react';
+import { ArrowLeft, Clock, Play, Sparkles } from 'lucide-react';
 import { EXAM_PACKAGES, isCoachExamForm } from '@/lib/exams';
+import { START_PLAN, fadeAllows } from '@/lib/coach/prompts';
+import { toCoachSection } from '@/lib/coach/pace';
+import { fetchCoachTestNumber } from '@/hooks/useCoach';
 
 interface SimulationStartDialogProps {
   formId: string;
   section: string;
   questionCount?: number;
-  onStart: (coached: boolean) => void;
+  onStart: (coached: boolean, guessLetter: string | null) => void;
   onBack: () => void;
 }
 
@@ -26,6 +30,19 @@ export function SimulationStartDialog({
 }: SimulationStartDialogProps) {
   // Coach exams (C1–C5) always run in Coach Mode; the 3 full simulations run timed
   const coachMode = isCoachExamForm(formId);
+
+  const coachSection = toCoachSection(section);
+  const [testNumber, setTestNumber] = useState(1);
+  const [letter, setLetter] = useState<string | null>(null);
+  useEffect(() => {
+    if (!coachMode) return;
+    let cancelled = false;
+    fetchCoachTestNumber(section).then((n) => { if (!cancelled) setTestNumber(n); });
+    return () => { cancelled = true; };
+  }, [coachMode, section]);
+  const plan = coachSection
+    ? [...START_PLAN.all, ...START_PLAN[coachSection]].filter((l) => fadeAllows(l.priority, testNumber))
+    : [];
 
   const config = SECTION_CONFIG[section] || { name: section, timeMinutes: 45, icon: '📋' };
   const pkg = EXAM_PACKAGES.find(p => formId.startsWith(`${p.prefix}_`));
@@ -69,19 +86,35 @@ export function SimulationStartDialog({
             </div>
 
             {coachMode ? (
-              <div className="space-y-2 text-sm text-muted-foreground pl-7">
-                <div className="flex items-start gap-2">
-                  <Brain className="h-4 w-4 mt-0.5 text-primary" />
-                  <span>Two-Pass Strategy guidance</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Target className="h-4 w-4 mt-0.5 text-primary" />
-                  <span>Real-time pacing feedback</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <Sparkles className="h-4 w-4 mt-0.5 text-primary" />
-                  <span>Personalized tips as you go</span>
-                </div>
+              <div className="space-y-4 pl-7">
+                <ul className="space-y-2 text-sm text-muted-foreground list-disc pl-4">
+                  {plan.map((l) => <li key={l.id}>{l.text}</li>)}
+                </ul>
+                <fieldset>
+                  <legend className="text-sm font-medium">
+                    Pick your guess letter for today
+                  </legend>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Any time you're stuck or out of time, that's your answer.
+                    {coachSection === 'EN' && ' On even questions it becomes F, G, H or J.'}
+                  </p>
+                  <div className="mt-2 flex gap-2" role="radiogroup" aria-label="Guess letter">
+                    {['A', 'B', 'C', 'D'].map((L) => (
+                      <button
+                        key={L}
+                        type="button"
+                        role="radio"
+                        aria-checked={letter === L}
+                        onClick={() => setLetter(L)}
+                        className={`h-10 w-10 rounded-md border text-sm font-semibold transition-colors ${
+                          letter === L ? 'bg-primary text-primary-foreground border-primary' : 'hover:bg-muted'
+                        }`}
+                      >
+                        {L}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground pl-7">
@@ -94,7 +127,7 @@ export function SimulationStartDialog({
           <Button 
             size="lg" 
             className="w-full"
-            onClick={() => onStart(coachMode)}
+            onClick={() => onStart(coachMode, coachMode ? letter : null)}
           >
             <Play className="h-5 w-5 mr-2" />
             {coachMode ? 'Start Coached Test' : 'Start Timed Test'}

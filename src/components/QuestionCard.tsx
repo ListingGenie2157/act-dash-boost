@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
-import { ZoomIn, Calculator, Ban, Flag } from 'lucide-react';
+import { ZoomIn, Calculator, Ban, Flag, Strikethrough } from 'lucide-react';
 
 interface Question {
   id: string;
@@ -40,6 +40,9 @@ interface QuestionCardProps {
   showCalculatorBadge?: boolean;
   isFlagged?: boolean;
   onToggleFlag?: (questionId: string) => void;
+  /** Letters the student crossed out on this question. */
+  crossedOut?: string[];
+  onToggleCrossOut?: (questionId: string, letter: string) => void;
 }
 
 export function QuestionCard({
@@ -55,6 +58,8 @@ export function QuestionCard({
   showCalculatorBadge = false,
   isFlagged = false,
   onToggleFlag,
+  crossedOut = [],
+  onToggleCrossOut,
 }: QuestionCardProps) {
   const [localAnswer, setLocalAnswer] = useState(selectedAnswer || '');
   const [imageZoomed, setImageZoomed] = useState(false);
@@ -197,22 +202,34 @@ export function QuestionCard({
             disabled={lockAnswers}
             className="space-y-3"
           >
-            {choices.map((choice) => (
-              <div key={choice.value} className="flex items-start space-x-3">
-                <RadioGroupItem 
-                  value={choice.value} 
-                  id={`${question.id}-${choice.value}`}
-                  className="mt-1"
-                />
-                <Label 
-                  htmlFor={`${question.id}-${choice.value}`}
-                  className="flex-1 text-base leading-relaxed cursor-pointer break-words"
-                >
-                  <span className="font-medium mr-2">{choice.value}.</span>
-                  {choice.label}
-                </Label>
-              </div>
-            ))}
+            {choices.map((choice) => {
+              const isCrossed = crossedOut.includes(choice.value);
+              return (
+                <div key={choice.value} className="flex items-start space-x-3">
+                  <RadioGroupItem 
+                    value={choice.value} 
+                    id={`${question.id}-${choice.value}`}
+                    className="mt-1"
+                  />
+                  <Label 
+                    htmlFor={`${question.id}-${choice.value}`}
+                    className={`flex-1 text-base leading-relaxed cursor-pointer break-words ${
+                      isCrossed ? 'line-through decoration-2 text-muted-foreground' : ''
+                    }`}
+                  >
+                    <span className="font-medium mr-2">{choice.value}.</span>
+                    {choice.label}
+                  </Label>
+                  {onToggleCrossOut && !lockAnswers && (
+                    <CrossOutButton
+                      letter={choice.value}
+                      crossed={isCrossed}
+                      onToggle={() => onToggleCrossOut(question.id, choice.value)}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </RadioGroup>
 
           <div className="flex items-center justify-between pt-4 border-t">
@@ -258,5 +275,22 @@ export function QuestionCard({
         </Dialog>
       )}
     </>
+  );
+}
+
+export function CrossOutButton({ letter, crossed, onToggle }: { letter: string; crossed: boolean; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={(e) => { e.stopPropagation(); onToggle(); }}
+      aria-pressed={crossed}
+      aria-label={crossed ? `Undo cross-out on choice ${letter}` : `Cross out choice ${letter}`}
+      title={crossed ? 'Undo cross-out' : 'Cross out'}
+      className={`shrink-0 h-8 w-8 rounded-md border flex items-center justify-center transition-colors ${
+        crossed ? 'bg-foreground text-background border-foreground' : 'text-muted-foreground hover:text-foreground hover:bg-muted'
+      }`}
+    >
+      <Strikethrough className="h-4 w-4" />
+    </button>
   );
 }

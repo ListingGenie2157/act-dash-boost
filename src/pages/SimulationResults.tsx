@@ -10,6 +10,10 @@ import { toast } from 'sonner';
 import { Brain, TrendingUp, Target, Clock, XCircle, CheckCircle, ChevronDown } from 'lucide-react';
 import { MissReasonTagger, type MissReason } from '@/components/MissReasonTagger';
 import { reportError } from '@/lib/errorReporter';
+import { PointsHiddenPanel } from '@/components/PointsHiddenPanel';
+import { SECTION_END_LINE } from '@/lib/coach/prompts';
+import type { PointsReport } from '@/lib/coach/pointsReport';
+import type { DebriefEntry } from '@/hooks/useCoach';
 
 interface SkillResult {
   skill_id: string;
@@ -287,6 +291,8 @@ export default function SimulationResults() {
     );
   }
 
+  const navState = location.state as { coached?: boolean; pointsReport?: PointsReport | null; coachLog?: DebriefEntry[] } | null;
+  const pointsReport = navState?.pointsReport ?? null;
   const recommendation = getRecommendation(summary.accuracy);
   const missedQuestions = summary.missedQuestions || [];
   const allTagged = missedQuestions.length > 0 && taggedCount >= missedQuestions.length;
@@ -302,7 +308,7 @@ export default function SimulationResults() {
             </div>
             <CardTitle className="text-4xl mb-2">Simulation Complete!</CardTitle>
             <p className="text-muted-foreground">
-              Here's your performance breakdown
+              {navState?.coached ? SECTION_END_LINE : "Here's your performance breakdown"}
             </p>
           </CardHeader>
         </Card>
@@ -339,6 +345,9 @@ export default function SimulationResults() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Where your points are hidden (Coach Mode and Timed tests) */}
+        {pointsReport && <PointsHiddenPanel report={pointsReport} coachLog={navState?.coachLog} />}
 
         {/* Skill Breakdown */}
         {summary.perSkill.length > 0 && (

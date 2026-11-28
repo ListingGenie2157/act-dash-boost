@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { calculatorLessons, calculatorModels, CalculatorModel } from '@/data/calculatorLessons';
-import { VirtualCalculator } from '@/components/calculator/VirtualCalculator';
+import { TI84Calculator } from '@/components/calculator/TI84Calculator';
 import { GuidedPractice } from '@/components/calculator/GuidedPractice';
 import { TimedChallenge } from '@/components/calculator/TimedChallenge';
 import { useCalculatorProgress } from '@/hooks/useCalculatorProgress';
@@ -18,7 +18,6 @@ export default function CalculatorLab() {
   const selectedModel: CalculatorModel = testFormat === 'paper' ? 'TI-84' : 'Desmos';
   
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
-  const [calcDisplay, setCalcDisplay] = useState('0');
   const [showDemo, setShowDemo] = useState(false);
   const [practiceMode, setPracticeMode] = useState<{
     type: 'guided' | 'challenge' | null;
@@ -172,7 +171,7 @@ export default function CalculatorLab() {
               <div>
                 <CardTitle className="text-2xl">🎮 Try the Virtual Calculator</CardTitle>
                 <CardDescription>
-                  Click buttons to see how it works before diving into lessons
+                  A working TI-84 Plus CE: home screen math, MATH ►Frac, Y=, GRAPH, TRACE and CALC. The same one is in Math practice tests.
                 </CardDescription>
               </div>
               <Button
@@ -185,18 +184,7 @@ export default function CalculatorLab() {
           </CardHeader>
           {showDemo && (
             <CardContent>
-              <VirtualCalculator
-                mode="free"
-                display={calcDisplay}
-                onButtonPress={(buttonId) => {
-                  setCalcDisplay(prev => {
-                    if (buttonId === 'clear') return '';
-                    if (buttonId === 'del') return prev.slice(0, -1);
-                    if (buttonId === 'enter') return prev + '\n';
-                    return prev + (buttonId.length === 1 ? buttonId : ` [${buttonId}] `);
-                  });
-                }}
-              />
+              <TI84Calculator />
             </CardContent>
           )}
         </Card>
@@ -226,6 +214,13 @@ export default function CalculatorLab() {
               </Button>
             </div>
           </CardHeader>
+          <CardContent>
+            <iframe
+              title="Desmos graphing calculator"
+              src="https://www.desmos.com/testing/default/graphing"
+              className="w-full h-[480px] rounded-lg border"
+            />
+          </CardContent>
         </Card>
       )}
 

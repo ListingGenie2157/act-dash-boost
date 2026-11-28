@@ -5,6 +5,8 @@ interface BailBankButtonProps {
   questionId: string;
   currentAnswer: string | undefined;
   choices: string[];
+  /** Letter of the day: the guess for any question the student bails on. */
+  guessLetter?: string | null;
   isLastQuestion: boolean;
   onAutoGuess: (questionId: string, answer: string) => void;
   onFlag: (questionId: string) => void;
@@ -16,6 +18,7 @@ export function BailBankButton({
   questionId,
   currentAnswer,
   choices,
+  guessLetter,
   isLastQuestion,
   onAutoGuess,
   onFlag,
@@ -25,9 +28,10 @@ export function BailBankButton({
   const handleBailBank = () => {
     // 1. Auto-guess if no answer selected
     if (!currentAnswer && choices.length > 0) {
-      const randomIndex = Math.floor(Math.random() * choices.length);
-      const randomAnswer = choices[randomIndex];
-      onAutoGuess(questionId, randomAnswer);
+      const guess = guessLetter && choices.includes(guessLetter)
+        ? guessLetter
+        : choices[Math.floor(Math.random() * choices.length)];
+      onAutoGuess(questionId, guess);
     }
 
     // 2. Flag the question for review
@@ -46,7 +50,7 @@ export function BailBankButton({
       onClick={handleBailBank}
       variant="destructive"
       size="lg"
-      className="gap-2 font-semibold shadow-lg animate-pulse hover:animate-none"
+      className="gap-2 font-semibold"
     >
       <Zap className="h-5 w-5" />
       Bail + Bank
