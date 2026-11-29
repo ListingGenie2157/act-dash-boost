@@ -10,12 +10,27 @@ import { reportError } from '@/lib/errorReporter';
 import preppitLogo from '@/assets/preppit-logo.png';
 import { Monitor, FileText, School, Globe, HelpCircle } from 'lucide-react';
 import { PageLoadingSpinner } from '@/components/LoadingSpinner';
+import { saveTimeMultiplier, type TimeMultiplier } from '@/utils/accommodations';
+
+const TIME_OPTIONS: Array<{ value: TimeMultiplier; label: string; note: string }> = [
+  { value: 1, label: 'Standard', note: 'No extra time' },
+  { value: 1.5, label: '1.5×', note: 'Time and a half' },
+  { value: 2, label: '2×', note: 'Double time' },
+];
+
+/** Today as yyyy-mm-dd in local time, for the date picker's minimum. */
+const todayIso = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 
 export default function Onboarding() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [checking, setChecking] = useState(true);
   const [done, setDone] = useState(false);
+  /** Name from signup. When we have it, onboarding doesn't ask again. */
+  const [knownName, setKnownName] = useState('');
 
   useEffect(() => {
     const checkOnboarding = async () => {
@@ -24,12 +39,17 @@ export default function Onboarding() {
         if (!user) { setChecking(false); return; }
         const { data: profile } = await supabase
           .from('profiles')
-          .select('onboarding_complete')
+          .select('onboarding_complete, first_name')
           .eq('id', user.id)
           .maybeSingle();
         if (profile?.onboarding_complete) {
           navigate('/dashboard', { replace: true });
           return;
+        }
+        const name = (profile?.first_name || (user.user_metadata?.first_name as string | undefined) || '').trim();
+        if (name) {
+          setKnownName(name);
+          setForm((f) => ({ ...f, firstName: name }));
         }
       } catch {
         // proceed to onboarding form
@@ -46,9 +66,17 @@ export default function Onboarding() {
     testFormat: '' as 'digital' | 'paper' | '',
     administration: '' as 'school_day' | 'national' | '',
     scienceRequired: null as boolean | null,
+    testDate: '',
+    targetScore: '',
+    timeMultiplier: 1 as TimeMultiplier,
   });
 
-  const canProceed = form.firstName.trim() && form.ageVerified && form.tosAccepted && form.privacyAccepted;
+  const target = parseInt(form.targetScore, 10);
+  const targetInvalid = form.targetScore.trim() !== '' && !(target >= 1 && target <= 36);
+  const dateInvalid = form.testDate !== '' && form.testDate < todayIso();
+
+  const canProceed = form.firstName.trim() && form.ageVerified && form.tosAccepted && form.privacyAccepted
+    && !targetInvalid && !dateInvalid;
 
   const handleSubmit = async () => {
     setLoading(true);
@@ -73,12 +101,32 @@ export default function Onboarding() {
           test_format: form.testFormat || null,
           administration: form.administration || null,
           science_required: form.scienceRequired,
+          ...(target >= 1 && target <= 36 ? { target_score: target } : {}),
         })
         .eq('id', user.id);
 
       if (profileUpdateError) {
         toast.error('Failed to update profile');
         throw profileUpdateError;
+      }
+
+      // Extended time: practice tests, drills and Coach Mode read this
+      try {
+        await saveTimeMultiplier(form.timeMultiplier);
+      } catch (e) {
+        reportError(e instanceof Error ? e : new Error(String(e)), { page: 'Onboarding', source: 'accommodations' });
+        toast.error("Couldn't save your extended time. You can set it on any practice test's start screen.");
+      }
+
+      // Test date powers the countdown and the study plan
+      if (form.testDate) {
+        const { error: testDateError } = await supabase.functions.invoke('set-test-date', {
+          body: { testDate: form.testDate },
+        });
+        if (testDateError) {
+          reportError(testDateError instanceof Error ? testDateError : new Error(String(testDateError)), { page: 'Onboarding', source: 'setTestDate' });
+          toast.error("Couldn't save your test date. You can add it from the dashboard.");
+        }
       }
 
       setDone(true);
@@ -127,21 +175,90 @@ export default function Onboarding() {
             <div className="flex justify-center mb-4">
               <img src={preppitLogo} alt="Preppit Pacing" className="h-16 w-auto" />
             </div>
-            <CardTitle className="text-2xl bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">Welcome to Preppit Pacing!</CardTitle>
+            <CardTitle className="text-2xl">{knownName ? `Welcome, ${knownName}.` : 'Welcome to Preppit Pacing.'}</CardTitle>
             <CardDescription>Let's personalize your ACT prep experience.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            {/* Name */}
-            <div className="space-y-2">
-              <Label htmlFor="firstName">First Name</Label>
-              <Input
-                id="firstName"
-                type="text"
-                placeholder="Enter your first name"
-                value={form.firstName}
-                onChange={(e) => setForm(f => ({ ...f, firstName: e.target.value }))}
-                className="focus:ring-2 focus:ring-primary"
-              />
+            {/* Name: only when signup didn't give us one */}
+            {!knownName && (
+              <div className="space-y-2">
+                <Label htmlFor="firstName">First Name</Label>
+                <Input
+                  id="firstName"
+                  type="text"
+                  placeholder="Enter your first name"
+                  value={form.firstName}
+                  onChange={(e) => setForm(f => ({ ...f, firstName: e.target.value }))}
+                  className="focus:ring-2 focus:ring-primary"
+                />
+              </div>
+            )}
+
+            {/* Test date and target */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="testDate">Test date</Label>
+                <Input
+                  id="testDate"
+                  type="date"
+                  min={todayIso()}
+                  value={form.testDate}
+                  onChange={(e) => setForm(f => ({ ...f, testDate: e.target.value }))}
+                  aria-invalid={dateInvalid}
+                  aria-describedby="testDate-help"
+                />
+                <p id="testDate-help" className={`text-xs ${dateInvalid ? 'text-destructive' : 'text-muted-foreground'}`}>
+                  {dateInvalid ? "Pick a date that hasn't passed." : 'Not booked yet? Leave it blank.'}
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="targetScore">Target score</Label>
+                <Input
+                  id="targetScore"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={36}
+                  placeholder="1–36"
+                  value={form.targetScore}
+                  onChange={(e) => setForm(f => ({ ...f, targetScore: e.target.value }))}
+                  aria-invalid={targetInvalid}
+                  aria-describedby="targetScore-help"
+                />
+                <p id="targetScore-help" className={`text-xs ${targetInvalid ? 'text-destructive' : 'text-muted-foreground'}`}>
+                  {targetInvalid ? 'ACT scores run from 1 to 36.' : 'Composite score. Optional.'}
+                </p>
+              </div>
+            </div>
+
+            {/* Extended time */}
+            <div className="space-y-3">
+              <Label className="text-sm font-medium" id="extended-time-label">Approved for extended time?</Label>
+              <RadioGroup
+                value={String(form.timeMultiplier)}
+                onValueChange={(value) => setForm(f => ({ ...f, timeMultiplier: Number(value) as TimeMultiplier }))}
+                aria-labelledby="extended-time-label"
+                className="grid grid-cols-3 gap-3"
+              >
+                {TIME_OPTIONS.map((o) => (
+                  <Label
+                    key={o.value}
+                    htmlFor={`time_${o.value}`}
+                    className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      form.timeMultiplier === o.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
+                    }`}
+                  >
+                    <RadioGroupItem value={String(o.value)} id={`time_${o.value}`} />
+                    <span className="flex flex-col">
+                      <span className="text-sm">{o.label}</span>
+                      <span className="text-xs text-muted-foreground">{o.note}</span>
+                    </span>
+                  </Label>
+                ))}
+              </RadioGroup>
+              <p className="text-xs text-muted-foreground">
+                Practice tests and drills run on the same clock you'll get on test day. You can change this later.
+              </p>
             </div>
 
             {/* Test Format */}
