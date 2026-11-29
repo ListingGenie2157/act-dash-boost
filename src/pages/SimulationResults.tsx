@@ -14,6 +14,7 @@ import { PointsHiddenPanel } from '@/components/PointsHiddenPanel';
 import { SECTION_END_LINE } from '@/lib/coach/prompts';
 import type { PointsReport } from '@/lib/coach/pointsReport';
 import type { DebriefEntry } from '@/hooks/useCoach';
+import { MathText } from '@/components/MathText';
 
 interface SkillResult {
   skill_id: string;
@@ -433,7 +434,7 @@ export default function SimulationResults() {
                     <Badge variant="secondary" className="text-xs">{q.skill_code}</Badge>
                   </div>
                   
-                  <p className="font-medium mb-3 text-sm">{q.question_text}</p>
+                  <p className="font-medium mb-3 text-sm"><MathText text={q.question_text} /></p>
                   
                   <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
                     <div>
@@ -453,7 +454,7 @@ export default function SimulationResults() {
                         Show Explanation
                       </CollapsibleTrigger>
                       <CollapsibleContent className="mt-2 p-3 bg-muted/50 rounded text-sm">
-                        {q.explanation}
+                        <MathText text={q.explanation} />
                       </CollapsibleContent>
                     </Collapsible>
                   )}

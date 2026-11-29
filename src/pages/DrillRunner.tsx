@@ -16,6 +16,7 @@ import { reportError } from '@/lib/errorReporter';
 import { completeTask } from '@/lib/supabase-client';
 import { gradeBankAnswer, shuffleArray } from '@/lib/bank';
 import { localDateString } from '@/lib/localDate';
+import { MathText } from '@/components/MathText';
 
 export default function DrillRunner() {
   const navigate = useNavigate();
@@ -430,7 +431,7 @@ export default function DrillRunner() {
         </div>
       </div>
       <h2 className="font-bold mb-4">Drill Question {current + 1} of {questions.length}</h2>
-      <p className="mb-4">{shuffled.original.stem}</p>
+      <p className="mb-4"><MathText text={shuffled.original.stem} /></p>
       <div className="space-y-2">
         {shuffled.choices.map((choice, i) => (
           <button
@@ -440,7 +441,7 @@ export default function DrillRunner() {
             disabled={isSubmitting || isOnBreak}
           >
             <span className="font-semibold mr-2">{['A', 'B', 'C', 'D'][i]})</span>
-            {choice}
+            <MathText text={choice} />
           </button>
         ))}
       </div>

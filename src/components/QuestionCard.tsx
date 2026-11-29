@@ -7,6 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { AspectRatio } from '@/components/ui/aspect-ratio';
 import { ZoomIn, Calculator, Ban, Flag, Strikethrough } from 'lucide-react';
+import { MathText } from '@/components/MathText';
 
 interface Question {
   id: string;
@@ -179,7 +180,7 @@ export function QuestionCard({
             
             {question.underlined_text ? (
               <div className="text-base leading-relaxed break-words">
-                <p className="mb-2 break-words">{question.question}</p>
+                <p className="mb-2 break-words"><MathText text={question.question} /></p>
                 <p className="border-l-4 border-primary pl-4 py-2 bg-muted/30 rounded break-words">
                   <span className="underline decoration-2 decoration-primary/60">
                     {question.underlined_text}
@@ -188,7 +189,7 @@ export function QuestionCard({
               </div>
             ) : (
               <p className="text-base leading-relaxed whitespace-pre-wrap break-words">
-                {question.question}
+                <MathText text={question.question} />
               </p>
             )}
           </div>
@@ -218,7 +219,7 @@ export function QuestionCard({
                     }`}
                   >
                     <span className="font-medium mr-2">{choice.value}.</span>
-                    {choice.label}
+                    <MathText text={choice.label} />
                   </Label>
                   {onToggleCrossOut && !lockAnswers && (
                     <CrossOutButton

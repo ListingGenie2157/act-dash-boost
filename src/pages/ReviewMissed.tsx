@@ -11,6 +11,7 @@ import { BackButton } from '@/components/BackButton';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { MathText } from '@/components/MathText';
 
 interface MissedQuestion {
   question_id: string;
@@ -233,7 +234,7 @@ export default function ReviewMissed() {
                       {item.skill_code}
                     </CardTitle>
                     <CardDescription className="line-clamp-2">
-                      {item.question}
+                      <MathText text={item.question} />
                     </CardDescription>
                   </div>
                   <Button 

@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { seededRandom } from '@/lib/shuffle';
 import { logger } from '@/lib/logger';
 import { reportError } from '@/lib/errorReporter';
+import { MathText } from '@/components/MathText';
 
 interface QuizComponentProps {
   questions: LegacyQuestion[];
@@ -294,7 +295,7 @@ export const QuizComponent = ({
                       <XCircle className="w-5 h-5 text-destructive mt-1 flex-shrink-0" />
                     )}
                     <div className="flex-1">
-                      <p className="font-medium">{question.question}</p>
+                      <p className="font-medium"><MathText text={question.question} /></p>
                       <div className="mt-2 space-y-1">
                         <p className="text-sm">
                           <span className="font-medium">Your answer:</span>{' '}
@@ -308,7 +309,7 @@ export const QuizComponent = ({
                         )}
                         {question.explanation && (
                           <p className="text-sm text-muted-foreground mt-2">
-                            <span className="font-medium">Explanation:</span> {question.explanation}
+                            <span className="font-medium">Explanation:</span> <MathText text={question.explanation} />
                           </p>
                         )}
                       </div>
@@ -393,7 +394,7 @@ export const QuizComponent = ({
                 <span className="mr-3 flex-shrink-0 w-6 h-6 rounded-full border border-current flex items-center justify-center text-xs font-bold">
                   {String.fromCharCode(65 + index)}
                 </span>
-                <span className="flex-1 break-words">{option}</span>
+                <span className="flex-1 break-words"><MathText text={option} /></span>
               </Button>
             ))}
           </div>

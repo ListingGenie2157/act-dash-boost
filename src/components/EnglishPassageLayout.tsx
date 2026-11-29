@@ -5,6 +5,7 @@ import { Label } from '@/components/ui/label';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Flag } from 'lucide-react';
 import { CrossOutButton } from './QuestionCard';
+import { MathText } from '@/components/MathText';
 
 interface Question {
   id: string;
@@ -265,7 +266,7 @@ export function EnglishPassageLayout({
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-lg">{questionNumber}.</span>
                       {q.question && q.question !== 'NO CHANGE' && (
-                        <span className="text-sm">{q.question}</span>
+                        <span className="text-sm"><MathText text={q.question} /></span>
                       )}
                     </div>
                     {onToggleFlag && (
@@ -309,7 +310,7 @@ export function EnglishPassageLayout({
                             }`}
                           >
                             <span className="font-semibold mr-2">{choice.letter}.</span>
-                            {choice.label}
+                            <MathText text={choice.label} />
                           </Label>
                           {onToggleCrossOut && (
                             <CrossOutButton

@@ -13,6 +13,7 @@ import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { reportError } from '@/lib/errorReporter';
 import { toast } from 'sonner';
 import { calculateNextReview, ReviewGrade, type ReviewCard } from '@/lib/spacedRepetition';
+import { MathText } from '@/components/MathText';
 
 interface StagingQuestion {
   staging_id: number;
@@ -241,7 +242,7 @@ export default function ReviewSpaced() {
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="prose prose-sm max-w-none">
-              <p className="text-lg">{currentCard.staging_question.question}</p>
+              <p className="text-lg"><MathText text={currentCard.staging_question.question} /></p>
             </div>
 
             {!showAnswer ? (
@@ -283,7 +284,7 @@ export default function ReviewSpaced() {
                   </p>
                   {currentCard.explanation && (
                     <p className="text-sm text-muted-foreground">
-                      {currentCard.explanation}
+                      <MathText text={currentCard.explanation} />
                     </p>
                   )}
                 </div>

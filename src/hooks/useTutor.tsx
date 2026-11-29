@@ -79,7 +79,10 @@ export function TutorProvider({ children }: { children: React.ReactNode }) {
         subject: context.subject,
         topic: context.topic,
         mode: context.mode,
-        problem: context.problem || { id: null, text: '' },
+        // tutor-chat rejects empty problem text. Opened from a lesson (no specific question), say so.
+        problem: context.problem?.text?.trim()
+          ? context.problem
+          : { id: null, text: `General question about the lesson "${context.topic}". No specific problem.` },
         messages: recentMessages.map((msg) => ({
           role: msg.role,
           content: msg.content,
