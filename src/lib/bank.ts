@@ -174,11 +174,12 @@ export async function recordBankAttempt(params: {
   });
   if (error) throw error;
   if (params.selectedIdx !== params.correctIdx) {
-    await supabase.from('review_queue').insert({
+    // Upsert: missing the same question again resets its review date instead of failing (409)
+    await supabase.from('review_queue').upsert({
       user_id: params.userId,
       question_id: Number(params.questionId),
       due_at: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString(),
       interval_days: 2,
-    });
+    }, { onConflict: 'user_id,question_id' });
   }
 }

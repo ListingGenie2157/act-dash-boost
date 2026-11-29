@@ -207,6 +207,29 @@ serve(async (req) => {
       });
     }
 
+    // Misses go to Missed Questions (error_bank) and Spaced Repetition (review_queue, keyed by staging_id)
+    if (missedQuestions.length > 0) {
+      try {
+        const due = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString();
+        const { error: reviewError } = await supabase
+          .from('review_queue')
+          .upsert(
+            missedQuestions.map(m => ({ user_id: user.id, question_id: m.staging_id, due_at: due, interval_days: 2 })),
+            { onConflict: 'user_id,question_id' },
+          );
+        if (reviewError) console.error('Error adding misses to review:', reviewError);
+        for (const m of missedQuestions) {
+          const { error: bankError } = await supabase.rpc('increment_error_bank', {
+            p_user_id: user.id,
+            p_question_id: m.question_id,
+          });
+          if (bankError) console.error('Error adding miss to error bank:', bankError);
+        }
+      } catch (reviewErr) {
+        console.error('Failed to queue misses for review:', reviewErr);
+      }
+    }
+
     const perSkill = Object.entries(skillStats).map(([skill_id, stats]) => ({
       skill_id,
       correct: stats.correct,

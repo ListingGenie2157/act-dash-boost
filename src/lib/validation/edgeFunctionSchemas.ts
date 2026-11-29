@@ -13,6 +13,11 @@ const VALID_FORM_IDS = [
   'FA_EN', 'FA_MA', 'FA_RD', 'FA_SC',     // Form A sections
   'FB_EN', 'FB_MA', 'FB_RD', 'FB_SC',     // Form B sections
   'FC_EN', 'FC_MA', 'FC_RD', 'FC_SC',     // Form C sections
+  'C1_EN', 'C1_MA', 'C1_RD', 'C1_SC',     // Coach Exams 1-5 (same ids as src/lib/exams.ts)
+  'C2_EN', 'C2_MA', 'C2_RD', 'C2_SC',
+  'C3_EN', 'C3_MA', 'C3_RD', 'C3_SC',
+  'C4_EN', 'C4_MA', 'C4_RD', 'C4_SC',
+  'C5_EN', 'C5_MA', 'C5_RD', 'C5_SC',
   'DR_EN', 'DR_MA', 'DR_RD', 'DR_SC',     // Drill forms
 ] as const;
 

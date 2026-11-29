@@ -166,14 +166,10 @@ export default function DrillRunner() {
             }
             
             // Use existing plan task ID if provided, otherwise create a new one
+            // study_tasks.status only allows PENDING, DONE and SKIPPED: a started drill stays PENDING
+            // until complete-task marks it DONE.
             if (planTaskId) {
               setTaskId(planTaskId);
-              // Update existing task to IN_PROGRESS
-              await supabase
-                .from('study_tasks')
-                .update({ status: 'IN_PROGRESS' })
-                .eq('id', planTaskId)
-                .eq('user_id', user.id);
             } else {
               const { data: taskData, error: taskError } = await supabase
                 .from('study_tasks')
@@ -182,7 +178,7 @@ export default function DrillRunner() {
                   type: 'DRILL',
                   the_date: localDateString(),
                   size: validQuestions.length,
-                  status: 'IN_PROGRESS',
+                  status: 'PENDING',
                 })
                 .select('id')
                 .single();
@@ -253,12 +249,13 @@ export default function DrillRunner() {
       
       if (!isCorrect && correctIdx !== -1) {
         const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-        await supabase.from('review_queue').insert({
+        // Upsert: a question already in review gets its date reset instead of failing (409)
+        await supabase.from('review_queue').upsert({
           user_id: userId,
           question_id: Number(q.id),
           due_at: dueDate.toISOString(),
           interval_days: 2,
-        });
+        }, { onConflict: 'user_id,question_id' });
         
         await supabase.rpc('increment_error_bank', {
           p_user_id: userId,

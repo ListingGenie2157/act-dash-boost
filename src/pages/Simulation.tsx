@@ -527,9 +527,14 @@ export default function Simulation() {
       navigate('/simulation-results', { 
         state: { 
           sessionId: sessionData.session_id,
-          totalQuestions: data.summary.total_questions,
+          // Blanks count as wrong, like the ACT: score against every question in the section
+          totalQuestions: Math.max(sessionData.questions.length, data.summary.total_questions),
           correctAnswers: data.summary.correct_answers,
-          accuracy: data.summary.accuracy,
+          accuracy: sessionData.questions.length > 0
+            ? (data.summary.correct_answers / Math.max(sessionData.questions.length, data.summary.total_questions)) * 100
+            : data.summary.accuracy,
+          blanks: sessionData.questions.filter(q => !answers[q.id]).length,
+          questionNumbers: Object.fromEntries(sessionData.questions.map((q, i) => [q.id, i + 1])),
           avgTimeMs: data.summary.avg_time_ms,
           perSkill: data.per_skill,
           missedQuestions: data.missed_questions || [],

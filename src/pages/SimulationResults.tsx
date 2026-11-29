@@ -43,6 +43,10 @@ interface SimulationSummary {
   avgTimeMs: number;
   perSkill: SkillResult[];
   missedQuestions?: MissedQuestion[];
+  /** Unanswered questions (counted as wrong in correctAnswers / totalQuestions). */
+  blanks?: number;
+  /** Question id to its number on the test, so missed questions show "Q8", not their list position. */
+  questionNumbers?: Record<string, number>;
 }
 
 export default function SimulationResults() {
@@ -294,7 +298,8 @@ export default function SimulationResults() {
   const navState = location.state as { coached?: boolean; pointsReport?: PointsReport | null; coachLog?: DebriefEntry[] } | null;
   const pointsReport = navState?.pointsReport ?? null;
   const recommendation = getRecommendation(summary.accuracy);
-  const missedQuestions = summary.missedQuestions || [];
+  const numberOf = (id: string) => summary.questionNumbers?.[id] ?? Number.MAX_SAFE_INTEGER;
+  const missedQuestions = [...(summary.missedQuestions || [])].sort((a, b) => numberOf(a.question_id) - numberOf(b.question_id));
   const allTagged = missedQuestions.length > 0 && taggedCount >= missedQuestions.length;
 
   return (
@@ -334,6 +339,9 @@ export default function SimulationResults() {
                   {summary.correctAnswers}/{summary.totalQuestions}
                 </div>
                 <p className="text-muted-foreground mt-2">Correct Answers</p>
+                {!!summary.blanks && (
+                  <p className="text-xs text-muted-foreground mt-1">{summary.blanks} left blank, counted as wrong</p>
+                )}
               </div>
               <div className="text-center flex flex-col items-center justify-center">
                 <div className="flex items-center gap-2 text-2xl font-bold">
@@ -421,7 +429,7 @@ export default function SimulationResults() {
               {missedQuestions.map((q, i) => (
                 <div key={q.question_id} className="border rounded-lg p-4">
                   <div className="flex justify-between items-start mb-3">
-                    <Badge variant="outline">Q{i + 1}</Badge>
+                    <Badge variant="outline">Q{summary.questionNumbers?.[q.question_id] ?? i + 1}</Badge>
                     <Badge variant="secondary" className="text-xs">{q.skill_code}</Badge>
                   </div>
                   
