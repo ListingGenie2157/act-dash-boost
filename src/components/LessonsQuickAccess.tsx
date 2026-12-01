@@ -101,19 +101,15 @@ export function LessonsQuickAccess() {
 
   const subjectConfig = {
     English: { 
-      gradient: 'from-indigo-600/90 to-violet-600/90',
       Icon: PenTool
     },
     Math: { 
-      gradient: 'from-blue-600/90 to-cyan-600/90',
       Icon: Calculator
     },
     Reading: { 
-      gradient: 'from-emerald-600/90 to-teal-600/90',
       Icon: BookOpen
     },
     Science: { 
-      gradient: 'from-amber-600/90 to-orange-600/90',
       Icon: Microscope
     }
   };
