@@ -211,13 +211,13 @@ const Analytics = () => {
       <div className="container max-w-6xl mx-auto px-4 py-6">
         <div className="flex items-center gap-4 mb-8">
           <button 
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/dashboard')}
             className="p-2 hover:bg-muted rounded-lg transition-colors"
           >
             ←
           </button>
           <div>
-            <h1 className="text-3xl font-bold bg-gradient-primary bg-clip-text text-transparent">
+            <h1 className="text-3xl font-extrabold">
               Study Analytics
             </h1>
             <p className="text-muted-foreground">Track your progress and performance</p>

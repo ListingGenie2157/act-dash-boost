@@ -48,9 +48,9 @@ export function BailBankButton({
   return (
     <Button
       onClick={handleBailBank}
-      variant="destructive"
+      variant="default"
       size="lg"
-      className="gap-2 font-semibold"
+      className="gap-2 bg-navy text-white shadow-none hover:bg-navy-2"
     >
       <Zap className="h-5 w-5" />
       Bail + Bank

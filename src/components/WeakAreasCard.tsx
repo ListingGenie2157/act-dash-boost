@@ -89,7 +89,7 @@ export function WeakAreasCard({ limit = 5, showActions = true }: WeakAreasCardPr
         </CardTitle>
         <CardDescription>
           {criticalCount > 0 && (
-            <span className="text-destructive font-medium">
+            <span className="text-foreground font-bold">
               {criticalCount} critical
             </span>
           )}
@@ -177,7 +177,7 @@ export function WeakAreasCard({ limit = 5, showActions = true }: WeakAreasCardPr
         )}
 
         {/* Summary Message */}
-        <div className="mt-4 p-3 bg-card rounded-lg border border-white/[0.06]">
+        <div className="mt-4 p-3 bg-card rounded-lg border border-border">
           <div className="flex items-start gap-2">
             <TrendingDown className="h-4 w-4 text-muted-foreground mt-0.5" />
             <p className="text-sm text-muted-foreground">

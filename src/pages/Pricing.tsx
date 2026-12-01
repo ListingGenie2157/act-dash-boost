@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, Zap, Shield, Clock, Star, Loader2 } from 'lucide-react';
+import { Check, Shield, Clock, Star, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -35,9 +35,9 @@ function PricingCard({ planType, title, description, isPopular, isCurrentPlan, o
   const price = PLAN_PRICES[planType];
   
   return (
-    <Card className={`relative flex flex-col ${isPopular ? 'border-primary shadow-lg scale-105' : ''} ${isCurrentPlan ? 'border-green-500 bg-green-50/50 dark:bg-green-950/20' : ''}`}>
+    <Card className={`relative flex flex-col overflow-visible ${isPopular ? 'border-trail border-2 shadow-lift md:-translate-y-2' : ''} ${isCurrentPlan ? 'border-green-500 bg-green-50/50 dark:bg-green-950/20' : ''}`}>
       {isPopular && (
-        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary">
+        <Badge className="absolute -top-3 left-1/2 -translate-x-1/2 border-0 bg-trail text-navy">
           Most Popular
         </Badge>
       )}
@@ -133,15 +133,11 @@ export default function Pricing() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
-      <div className="container max-w-6xl py-12 px-4">
+    <div className="min-h-screen bg-background">
+      <div className="container mx-auto max-w-6xl py-12 px-4">
         {/* Header */}
         <div className="text-center mb-12">
-          <Badge variant="secondary" className="mb-4">
-            <Zap className="w-3 h-3 mr-1" />
-            Unlock Your Potential
-          </Badge>
-          <h1 className="text-4xl font-bold tracking-tight mb-4">
+          <h1 className="text-4xl font-extrabold mb-4">
             Choose Your ACT Prep Plan
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">

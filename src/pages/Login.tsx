@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { PreppitLogo } from '@/components/PreppitLogo';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { parsePlan } from '@/lib/postAuthRoute';
 import { trialTerms } from '@/hooks/useSubscription';
@@ -10,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Calculator, Target, Brain, Check, AlertCircle, Loader2 } from 'lucide-react';
 import { isValidEmail, normalizeEmail } from '@/utils/validation';
 import { toast } from 'sonner';
-import preppitLogo from '@/assets/preppit-logo.png';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -108,9 +108,9 @@ export default function Login() {
         <Card className="w-full max-w-md animate-scale-in">
           <CardHeader className="space-y-1 text-center pb-8">
             <div className="flex justify-center mb-4">
-              <img src={preppitLogo} alt="Preppit Pacing" className="h-16 w-auto" />
+              <PreppitLogo className="text-2xl" />
             </div>
-            <CardTitle className="text-3xl font-bold text-primary">Reset Password</CardTitle>
+            <CardTitle className="text-3xl font-extrabold text-navy">Reset Password</CardTitle>
             <CardDescription className="text-base">Enter your email and we'll send you a reset link</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -144,7 +144,7 @@ export default function Login() {
               <Check className="w-10 h-10 text-white" />
             </div>
             <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-primary">Check Your Email</h2>
+              <h2 className="text-2xl font-extrabold text-navy">Check Your Email</h2>
               <p className="text-muted-foreground">We've sent a confirmation link to</p>
               <p className="font-semibold text-foreground">{email}</p>
             </div>
@@ -168,9 +168,9 @@ export default function Login() {
       <Card className="w-full max-w-md animate-scale-in">
         <CardHeader className="space-y-1 text-center pb-8">
           <div className="flex justify-center mb-4">
-            <img src={preppitLogo} alt="Preppit Pacing" className="h-16 w-auto" />
+            <PreppitLogo className="text-2xl" />
           </div>
-          <CardTitle className="text-3xl font-bold text-primary">
+          <CardTitle className="text-3xl font-extrabold text-navy">
             {isSignUp ? 'Create Account' : 'Welcome Back'}
           </CardTitle>
           <CardDescription className="text-base">
@@ -248,7 +248,7 @@ export default function Login() {
           </form>
 
           <div className="relative">
-            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-white/[0.06]" /></div>
+            <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-border" /></div>
             <div className="relative flex justify-center text-xs uppercase">
               <span className="bg-card px-2 text-muted-foreground">{isSignUp ? 'Already have an account?' : "Don't have an account?"}</span>
             </div>

@@ -156,7 +156,7 @@ export function LessonsQuickAccess() {
           <div className="grid gap-4">
             {Object.entries(lessonsBySubject).slice(0, 4).map(([subject, lessons]) => {
               const subjectKey = subject as keyof typeof subjectConfig;
-              const { gradient, Icon } = subjectConfig[subjectKey];
+              const { Icon } = subjectConfig[subjectKey];
               return (
                 <Link 
                   key={subject}
@@ -164,14 +164,14 @@ export function LessonsQuickAccess() {
                 >
                   <Card className="overflow-hidden hover:shadow-md transition-all duration-200 cursor-pointer border">
                     <CardContent className="p-0">
-                      <div className={`bg-gradient-to-r ${gradient} p-5 text-white`}>
+                      <div className="bg-navy p-5 text-white">
                         <div className="flex items-center gap-3">
-                          <div className="p-2 bg-white/20 rounded-lg backdrop-blur-sm">
+                          <div className="p-2 bg-navy-2 rounded-lg text-trail">
                             <Icon className="h-5 w-5" />
                           </div>
                           <div className="flex-1">
                             <h3 className="text-lg font-semibold tracking-tight">{subject}</h3>
-                            <p className="text-sm text-white/90">
+                            <p className="text-sm text-on-navy">
                               Start learning
                             </p>
                           </div>

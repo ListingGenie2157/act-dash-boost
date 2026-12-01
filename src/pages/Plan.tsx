@@ -131,7 +131,7 @@ export default function Plan() {
     return (
       <div className="min-h-screen bg-background p-6">
         <div className="max-w-5xl mx-auto">
-          <Button variant="ghost" onClick={() => navigate('/')} className="mb-4">
+          <Button variant="ghost" onClick={() => navigate('/dashboard')} className="mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Dashboard
           </Button>
@@ -145,15 +145,15 @@ export default function Plan() {
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="bg-gradient-to-br from-primary/5 via-background to-secondary/5 border-b">
+      <div className="border-b border-border">
         <div className="max-w-5xl mx-auto p-6">
-          <Button variant="ghost" onClick={() => navigate('/')} className="mb-4">
+          <Button variant="ghost" onClick={() => navigate('/dashboard')} className="mb-4">
             <ArrowLeft className="h-4 w-4 mr-2" />
             Back to Dashboard
           </Button>
           <div className="flex items-center gap-3 mb-2">
             <Calendar className="h-8 w-8 text-primary" />
-            <h1 className="text-3xl font-bold">Your 7-Day Study Plan</h1>
+            <h1 className="text-3xl font-extrabold">Your 7-day plan</h1>
           </div>
           <p className="text-muted-foreground">
             {plans.length} days planned • Follow your personalized schedule
@@ -203,14 +203,14 @@ export default function Plan() {
               return (
                 <Card 
                   key={idx} 
-                  className={`overflow-hidden transition-all ${isToday ? 'ring-2 ring-primary shadow-lg' : ''}`}
+                  className={`overflow-hidden transition-all ${isToday ? 'ring-2 ring-trail shadow-lg' : ''}`}
                 >
-                  <div className={`p-4 border-b ${isToday ? 'bg-gradient-to-r from-primary/10 to-secondary/10' : 'bg-muted/30'}`}>
+                  <div className={`p-4 border-b ${isToday ? 'bg-trail-soft/60' : 'bg-sky/60'}`}>
                     <div className="flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-2">
                           <h2 className="text-xl font-bold">{dayName}</h2>
-                          {isToday && <Badge className="bg-primary">Today</Badge>}
+                          {isToday && <Badge className="border-0 bg-trail text-navy">Today</Badge>}
                         </div>
                         <p className="text-sm text-muted-foreground">{dateFormatted}</p>
                       </div>
@@ -237,23 +237,23 @@ export default function Plan() {
                             >
                               <Card
                                 className={`
-                                  relative overflow-hidden p-4 text-white transition-all duration-300
-                                  bg-gradient-to-br ${config.gradient}
-                                  hover:scale-105 hover:shadow-lg border-0
+                                  relative h-full overflow-hidden p-4 transition-[box-shadow,border-color] duration-200
+                                  bg-card border border-border shadow-none
+                                  group-hover:border-contour group-hover:shadow-md
                                   ${isDone ? 'opacity-70' : ''}
                                 `}
                               >
                                 {isDone && (
                                   <div className="absolute top-2 right-2">
-                                    <CheckCircle2 className="h-5 w-5 text-white drop-shadow" />
+                                    <CheckCircle2 className="h-5 w-5 text-success" aria-label="Done" />
                                   </div>
                                 )}
                                 <div className="flex items-center gap-3 mb-2">
-                                  <div className="bg-white/20 backdrop-blur-sm rounded-lg p-2">
-                                    <Icon className="h-4 w-4" />
+                                  <div className="bg-sky rounded-lg p-2">
+                                    <Icon className="h-4 w-4 text-navy" />
                                   </div>
-                                  <Badge className="bg-white/20 backdrop-blur-sm text-white border-0 text-xs">
-                                    {isDone ? '✓ Done' : config.label}
+                                  <Badge className="bg-sky text-ink-soft border-0 text-xs">
+                                    {isDone ? 'Done' : config.label}
                                   </Badge>
                                 </div>
                                 
@@ -261,7 +261,7 @@ export default function Plan() {
                                   {task.title || `${config.label} ${originalIdx + 1}`}
                                 </h3>
                                 
-                                <p className="text-white/80 text-xs">
+                                <p className="text-muted-foreground text-xs">
                                   {taskDetail(task)}
                                 </p>
                               </Card>

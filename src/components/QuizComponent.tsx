@@ -381,7 +381,7 @@ export const QuizComponent = ({
               <Button
                 key={index}
                 variant="outline"
-                className={`w-full justify-start text-left whitespace-normal min-h-12 h-auto py-3 border-white/10 hover:border-primary hover:bg-primary/10 ${
+                className={`w-full justify-start text-left whitespace-normal min-h-12 h-auto py-3 border-border hover:border-primary hover:bg-primary/10 ${
                   answers[currentQuestion] === index ? 'border-primary bg-primary/10' : ''
                 }`}
                 onClick={() => handleAnswerSelect(index)}

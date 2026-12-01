@@ -34,7 +34,7 @@ export function PointsHiddenPanel({ report: r, coachLog = [] }: PointsHiddenPane
           </p>
         ) : (
           <>
-            <div className="rounded-lg border-l-4 border-primary bg-primary/5 p-4">
+            <div className="rounded-lg bg-sky p-4">
               <p className="text-lg font-semibold">
                 About {plural(r.bottomLine, 'more correct answer')} {r.bottomLine === 1 ? 'was' : 'were'} in reach.
               </p>

@@ -7,7 +7,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
 import { reportError } from '@/lib/errorReporter';
-import preppitLogo from '@/assets/preppit-logo.png';
+import { PreppitLogo } from '@/components/PreppitLogo';
 import { Monitor, FileText, School, Globe, HelpCircle } from 'lucide-react';
 import { PageLoadingSpinner } from '@/components/LoadingSpinner';
 import { saveTimeMultiplier, type TimeMultiplier } from '@/utils/accommodations';
@@ -142,7 +142,7 @@ export default function Onboarding() {
 
   if (done) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/5 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="w-full max-w-lg border-primary/20 shadow-xl">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">You're set up, {form.firstName.trim()}.</CardTitle>
@@ -168,12 +168,12 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-primary/5 to-accent/5 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         <Card className="backdrop-blur-sm border-primary/20 shadow-xl">
           <CardHeader className="text-center">
             <div className="flex justify-center mb-4">
-              <img src={preppitLogo} alt="Preppit Pacing" className="h-16 w-auto" />
+              <PreppitLogo className="text-2xl" />
             </div>
             <CardTitle className="text-2xl">{knownName ? `Welcome, ${knownName}.` : 'Welcome to Preppit Pacing.'}</CardTitle>
             <CardDescription>Let's personalize your ACT prep experience.</CardDescription>
@@ -419,7 +419,7 @@ export default function Onboarding() {
             <Button
               onClick={handleSubmit}
               disabled={!canProceed || loading}
-              className="w-full bg-gradient-to-r from-primary to-accent hover:shadow-lg transition-all"
+              className="w-full"
             >
               {loading ? 'Setting up...' : 'Get Started'}
             </Button>

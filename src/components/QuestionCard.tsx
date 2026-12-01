@@ -181,7 +181,7 @@ export function QuestionCard({
             {question.underlined_text ? (
               <div className="text-base leading-relaxed break-words">
                 <p className="mb-2 break-words"><MathText text={question.question} /></p>
-                <p className="border-l-4 border-primary pl-4 py-2 bg-muted/30 rounded break-words">
+                <p className="px-4 py-3 bg-sky rounded-lg break-words">
                   <span className="underline decoration-2 decoration-primary/60">
                     {question.underlined_text}
                   </span>

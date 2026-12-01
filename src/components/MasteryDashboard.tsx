@@ -67,7 +67,7 @@ export function MasteryDashboard() {
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-white/[0.06]">
+          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
             <div className="w-2 h-2 rounded-full bg-primary mt-2 flex-shrink-0" />
             <div>
               <div className="text-3xl font-bold text-primary">{summary.mastered}</div>
@@ -75,7 +75,7 @@ export function MasteryDashboard() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-white/[0.06]">
+          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
             <div className="w-2 h-2 rounded-full bg-accent mt-2 flex-shrink-0" />
             <div>
               <div className="text-3xl font-bold text-accent">{summary.proficient}</div>
@@ -83,7 +83,7 @@ export function MasteryDashboard() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-white/[0.06]">
+          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
             <div className="w-2 h-2 rounded-full bg-warning mt-2 flex-shrink-0" />
             <div>
               <div className="text-3xl font-bold text-warning">{summary.learning}</div>
@@ -91,7 +91,7 @@ export function MasteryDashboard() {
             </div>
           </div>
 
-          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-white/[0.06]">
+          <div className="flex items-start gap-3 p-3 rounded-lg bg-card border border-border">
             <div className="w-2 h-2 rounded-full bg-muted-foreground mt-2 flex-shrink-0" />
             <div>
               <div className="text-3xl font-bold text-muted-foreground">{summary.beginner}</div>
@@ -101,7 +101,7 @@ export function MasteryDashboard() {
         </div>
 
         {summary.mastered > 0 && (
-          <div className="flex items-center gap-2 p-3 bg-secondary rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-2 p-3 bg-secondary rounded-lg border border-border">
             <TrendingUp className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {summary.mastered === 1 ? "First skill mastered." : `${summary.mastered} skills mastered.`}
@@ -110,7 +110,7 @@ export function MasteryDashboard() {
         )}
 
         {summary.beginner > 0 && (
-          <div className="flex items-center gap-2 p-3 bg-secondary rounded-lg border border-white/[0.06]">
+          <div className="flex items-center gap-2 p-3 bg-secondary rounded-lg border border-border">
             <Target className="h-4 w-4 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">
               {summary.beginner} skill{summary.beginner > 1 ? 's' : ''} need more reps.

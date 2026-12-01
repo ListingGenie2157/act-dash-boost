@@ -4,6 +4,7 @@ import {
   Upload, Code, LogOut, ChevronDown, XCircle, RotateCcw
 } from 'lucide-react';
 import { NavLink } from '@/components/NavLink';
+import { PreppitLogo } from '@/components/PreppitLogo';
 import { useIsAdmin } from '@/hooks/queries/useIsAdmin';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
@@ -15,10 +16,9 @@ import {
 } from '@/components/ui/sidebar';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import preppitLogo from '@/assets/preppit-logo.png';
 
 const studyItems = [
-  { title: 'Dashboard', url: '/', icon: Home, end: true },
+  { title: 'Dashboard', url: '/dashboard', icon: Home, end: true },
   { title: 'Lessons Library', url: '/lessons', icon: BookOpen },
   { title: 'Pacing Lab', url: '/pacing-lab', icon: Timer },
   { title: 'Practice Tests', url: '/simulation', icon: PlayCircle },
@@ -73,8 +73,8 @@ export function AppSidebar() {
     }
   };
 
-  const navClassName = "flex items-center gap-2 hover:bg-white/5 transition-colors";
-  const activeClassName = "bg-white/5 text-primary font-medium border-l-2 border-primary";
+  const navClassName = "flex items-center gap-2 transition-colors hover:bg-sidebar-accent hover:text-white";
+  const activeClassName = "bg-white !text-navy font-bold hover:!bg-white [&_svg]:text-trail-ink";
 
   const renderSection = (label: string, items: typeof studyItems) => (
     <SidebarGroup>
@@ -98,10 +98,9 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="border-b border-white/[0.06] p-4">
-        <NavLink to="/" className="flex items-center gap-3">
-          <img src={preppitLogo} alt="Preppit Pacing" className={`${collapsed ? 'h-8 w-8' : 'h-10'} w-auto transition-all`} />
-          {!collapsed && <span className="font-bold text-lg text-primary">Preppit Pacing</span>}
+      <SidebarHeader className="border-b border-sidebar-border p-4">
+        <NavLink to="/dashboard" className="flex items-center gap-2.5 text-white" aria-label="Preppit dashboard">
+          <PreppitLogo onNavy showWord={!collapsed} className="text-xl" />
         </NavLink>
       </SidebarHeader>
 
@@ -113,7 +112,7 @@ export function AppSidebar() {
         <Collapsible defaultOpen={false}>
           <SidebarGroup>
             <CollapsibleTrigger asChild>
-              <SidebarGroupLabel className="cursor-pointer hover:bg-white/5 transition-colors flex items-center justify-between">
+              <SidebarGroupLabel className="cursor-pointer hover:bg-sidebar-accent transition-colors flex items-center justify-between">
                 <span>Cheatsheets</span>
                 {!collapsed && <ChevronDown className="h-4 w-4" />}
               </SidebarGroupLabel>
@@ -146,7 +145,7 @@ export function AppSidebar() {
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
-              <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2">
+              <Button variant="ghost" onClick={handleLogout} className="w-full justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-white">
                 <LogOut className="h-4 w-4 shrink-0" />
                 {!collapsed && <span>Logout</span>}
               </Button>
@@ -154,9 +153,9 @@ export function AppSidebar() {
           </SidebarMenuItem>
         </SidebarMenu>
         {!collapsed && (
-          <div className="px-3 py-2 text-xs text-muted-foreground flex gap-3">
-            <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
-            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+          <div className="px-3 py-2 text-sm text-on-navy flex gap-3">
+            <a href="/terms" className="hover:text-white transition-colors">Terms</a>
+            <a href="/privacy" className="hover:text-white transition-colors">Privacy</a>
           </div>
         )}
       </SidebarFooter>
