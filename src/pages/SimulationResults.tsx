@@ -224,13 +224,13 @@ export default function SimulationResults() {
 
   const generateStudyPlan = async () => {
     try {
-      toast.info('✨ Generating your personalized study plan...');
+      toast.info('Generating your personalized study plan...');
       
       const { error } = await supabase.functions.invoke('generate-study-plan');
 
       if (error) throw error;
 
-      toast.success('🎯 Your study plan is ready!');
+      toast.success('Your study plan is ready!');
       
       setTimeout(() => {
         navigate('/');
@@ -250,7 +250,7 @@ export default function SimulationResults() {
   const getRecommendation = (accuracy: number) => {
     if (accuracy >= 80) {
       return {
-        title: 'Outstanding Performance! 🎉',
+        title: 'Outstanding performance',
         message: 'You\'re performing at a high level. Keep up the momentum with more practice.',
         action: 'Continue Training',
         link: '/simulation'
@@ -264,7 +264,7 @@ export default function SimulationResults() {
       };
     } else {
       return {
-        title: 'Build Your Foundation 🎯',
+        title: 'Build your foundation',
         message: 'Let\'s strengthen your fundamentals with targeted lessons.',
         action: 'Start Learning',
         link: '/lessons'

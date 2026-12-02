@@ -127,7 +127,7 @@ export default function DrillHistory() {
                 <p className="text-sm text-muted-foreground">Avg Accuracy</p>
                 <p className="text-2xl font-bold">{stats.avgAccuracy.toFixed(0)}%</p>
               </div>
-              <TrendingUp className="h-8 w-8 text-green-500 opacity-50" />
+              <TrendingUp className="h-8 w-8 text-contour" />
             </div>
           </CardContent>
         </Card>
@@ -139,7 +139,7 @@ export default function DrillHistory() {
                 <p className="text-sm text-muted-foreground">Avg Time/Q</p>
                 <p className="text-2xl font-bold">{stats.avgTimePerQ.toFixed(1)}s</p>
               </div>
-              <Clock className="h-8 w-8 text-blue-500 opacity-50" />
+              <Clock className="h-8 w-8 text-contour" />
             </div>
           </CardContent>
         </Card>

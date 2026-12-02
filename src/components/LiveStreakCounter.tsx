@@ -20,18 +20,18 @@ export function LiveStreakCounter({ currentStreak, bestStreak, streakEvent }: Li
       
       // Milestone celebrations
       if (currentStreak === 3) {
-        toast('🔥 3 in a row!', { duration: 2000 });
+        toast('3 in a row!', { duration: 2000, icon: <Flame className="h-4 w-4 text-trail-ink" /> });
       } else if (currentStreak === 5) {
-        toast('🔥🔥 5 in a row! On fire!', { duration: 2500 });
+        toast('5 in a row!', { duration: 2500, icon: <Flame className="h-4 w-4 text-trail-ink" /> });
       } else if (currentStreak === 10) {
-        toast('🔥🔥🔥 Perfect 10! Unstoppable!', { duration: 3000 });
+        toast('Perfect 10!', { duration: 3000, icon: <Flame className="h-4 w-4 text-trail-ink" /> });
         confetti({
           particleCount: 100,
           spread: 70,
           origin: { y: 0.6 }
         });
       } else if (currentStreak > 10 && currentStreak % 5 === 0) {
-        toast(`🔥 ${currentStreak} streak! Legendary!`, { duration: 2500 });
+        toast(`${currentStreak} in a row!`, { duration: 2500, icon: <Flame className="h-4 w-4 text-trail-ink" /> });
         confetti({
           particleCount: 50,
           spread: 60,

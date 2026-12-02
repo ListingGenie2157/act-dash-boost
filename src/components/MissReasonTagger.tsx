@@ -6,12 +6,12 @@ import { reportError } from '@/lib/errorReporter';
 import { cn } from '@/lib/utils';
 
 const MISS_REASONS = [
-  { id: 'misread', label: 'Misread', emoji: '🔤', description: 'Misread question or answer' },
-  { id: 'rushed', label: 'Rushed', emoji: '⚡', description: 'Went too fast, careless error' },
-  { id: 'forgot_rule', label: 'Forgot Rule', emoji: '🧠', description: 'Knew it before, blanked' },
-  { id: 'arithmetic', label: 'Arithmetic', emoji: '➗', description: 'Calculation mistake' },
-  { id: 'rabbit_hole', label: 'Ran Out of Time', emoji: '🕳️', description: 'Spent too long' },
-  { id: 'didnt_know', label: "Didn't Know", emoji: '❓', description: 'Need to learn this' },
+  { id: 'misread', label: 'Misread', description: 'Misread question or answer' },
+  { id: 'rushed', label: 'Rushed', description: 'Went too fast, careless error' },
+  { id: 'forgot_rule', label: 'Forgot Rule', description: 'Knew it before, blanked' },
+  { id: 'arithmetic', label: 'Arithmetic', description: 'Calculation mistake' },
+  { id: 'rabbit_hole', label: 'Ran Out of Time', description: 'Spent too long' },
+  { id: 'didnt_know', label: "Didn't Know", description: 'Need to learn this' },
 ] as const;
 
 export type MissReason = typeof MISS_REASONS[number]['id'] | 'other';
@@ -72,7 +72,6 @@ export function MissReasonTagger({
             )}
             title={reason.description}
           >
-            <span className="mr-1">{reason.emoji}</span>
             {reason.label}
           </Button>
         ))}

@@ -257,7 +257,7 @@ const Analytics = () => {
               <Card className="p-6 shadow-soft">
                 <div className="flex items-center gap-3">
                   <div className="p-2 bg-secondary/10 rounded-lg">
-                    <Clock className="w-5 h-5 text-secondary" />
+                    <Clock className="w-5 h-5 text-contour" />
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Median Time</p>

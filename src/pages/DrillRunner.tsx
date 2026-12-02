@@ -5,7 +5,8 @@ import type { Question } from '@/types';
 import { shuffleQuestionChoices } from '@/lib/shuffle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Timer } from 'lucide-react';
+import { ArrowLeft, Timer, BookOpen, Flame } from 'lucide-react';
+import { LedgeSays, ledgeLineForToday } from '@/components/LedgeSays';
 import { drillRunnerSchema, safeValidateInput } from '@/lib/validation/edgeFunctionSchemas';
 import { LiveStreakCounter } from '@/components/LiveStreakCounter';
 import { BreakModal } from '@/components/BreakModal';
@@ -314,7 +315,7 @@ export default function DrillRunner() {
     toast.info('Break started! Timer paused for 2 minutes. ☕');
     setTimeout(() => {
       setIsOnBreak(false);
-      toast.success('Break over! Let\'s finish strong! 💪');
+      toast.success('Break over! Let\'s finish strong.');
     }, 120000);
   };
 
@@ -346,7 +347,7 @@ export default function DrillRunner() {
       </Button>
       <div className="mt-8 max-w-md mx-auto">
         <div className="p-6 border rounded-lg bg-muted/30 text-center space-y-4">
-          <div className="text-5xl">📚</div>
+          <BookOpen className="mx-auto h-10 w-10 text-contour" aria-hidden="true" />
           <h3 className="text-xl font-semibold">Content Coming Soon</h3>
           <p className="text-muted-foreground">
             {error === 'No questions found for this section' || error === 'No valid questions found for this section'
@@ -368,7 +369,7 @@ export default function DrillRunner() {
         Back to Drills
       </Button>
       <div className="mt-8 max-w-md mx-auto text-center space-y-4">
-        <div className="text-5xl">🎉</div>
+        <LedgeSays tone="light" className="justify-center">{ledgeLineForToday()}</LedgeSays>
         <h3 className="text-2xl font-bold">Drill Complete!</h3>
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div className="p-4 rounded-lg bg-muted/50">
@@ -376,7 +377,7 @@ export default function DrillRunner() {
             <div className="text-sm text-muted-foreground">Correct</div>
           </div>
           <div className="p-4 rounded-lg bg-muted/50">
-            <div className="text-3xl font-bold text-primary">🔥 {bestStreak}</div>
+            <div className="text-3xl font-bold text-primary inline-flex items-center justify-center gap-1"><Flame className="h-7 w-7" aria-hidden="true" />{bestStreak}</div>
             <div className="text-sm text-muted-foreground">Best Streak</div>
           </div>
         </div>

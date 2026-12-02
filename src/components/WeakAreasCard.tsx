@@ -61,14 +61,14 @@ export function WeakAreasCard({ limit = 5, showActions = true }: WeakAreasCardPr
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Target className="h-5 w-5 text-green-500" />
+            <Target className="h-5 w-5 text-success" />
             Weak Areas
           </CardTitle>
           <CardDescription>Skills that need more practice</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="text-center py-8 text-muted-foreground">
-            <Target className="h-12 w-12 mx-auto mb-3 text-green-500 opacity-50" />
+            <Target className="h-12 w-12 mx-auto mb-3 text-contour" />
             <p className="font-medium">No weak areas identified yet!</p>
             <p className="text-sm mt-1">Complete quizzes to identify areas for improvement</p>
           </div>

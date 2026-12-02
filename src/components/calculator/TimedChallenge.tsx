@@ -222,9 +222,9 @@ export const TimedChallenge = ({ lesson, onComplete }: TimedChallengeProps) => {
           </div>
 
           {/* Time Saved Badge */}
-          <div className="text-center p-8 bg-gradient-to-br from-green-500/10 to-emerald-500/10 rounded-xl">
-            <div className="text-6xl mb-4">⚡</div>
-            <div className="text-4xl font-bold text-green-600">
+          <div className="text-center p-8 bg-trail-soft rounded-xl">
+            <Zap className="mx-auto mb-4 h-12 w-12 text-trail-ink" aria-hidden="true" />
+            <div className="text-4xl font-bold text-navy">
               {formatTime(timeSaved)}s faster
             </div>
             <div className="text-xl text-muted-foreground mt-2">
@@ -236,8 +236,8 @@ export const TimedChallenge = ({ lesson, onComplete }: TimedChallengeProps) => {
           <div className="bg-primary/5 p-4 rounded-lg text-center">
             <p className="text-muted-foreground">
               {timeSaved > 0 
-                ? `On test day, this could be the difference between finishing on time or leaving questions blank. Great work! 🎯`
-                : `Keep practicing! With more repetition, you'll get even faster. 💪`
+                ? `On test day, this could be the difference between finishing on time or leaving questions blank. Great work.`
+                : `Keep practicing! With more repetition, you'll get even faster.`
               }
             </p>
           </div>

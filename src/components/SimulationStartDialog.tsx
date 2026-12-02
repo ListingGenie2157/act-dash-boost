@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ArrowLeft, Clock, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, Clock, Play, Sparkles, PenLine, Calculator, BookOpen, FlaskConical, ClipboardList, type LucideIcon } from 'lucide-react';
 import { EXAM_PACKAGES, isCoachExamForm } from '@/lib/exams';
 import { START_PLAN, fadeAllows } from '@/lib/coach/prompts';
 import { toCoachSection } from '@/lib/coach/pace';
@@ -23,11 +23,11 @@ interface SimulationStartDialogProps {
   onBack: () => void;
 }
 
-const SECTION_CONFIG: Record<string, { name: string; timeMinutes: number; icon: string }> = {
-  'EN': { name: 'English', timeMinutes: 35, icon: '📝' },
-  'MATH': { name: 'Math', timeMinutes: 50, icon: '🔢' },
-  'RD': { name: 'Reading', timeMinutes: 40, icon: '📖' },
-  'SCI': { name: 'Science', timeMinutes: 40, icon: '🔬' },
+const SECTION_CONFIG: Record<string, { name: string; timeMinutes: number; icon: LucideIcon }> = {
+  'EN': { name: 'English', timeMinutes: 35, icon: PenLine },
+  'MATH': { name: 'Math', timeMinutes: 50, icon: Calculator },
+  'RD': { name: 'Reading', timeMinutes: 40, icon: BookOpen },
+  'SCI': { name: 'Science', timeMinutes: 40, icon: FlaskConical },
 };
 
 export function SimulationStartDialog({ 
@@ -74,7 +74,7 @@ export function SimulationStartDialog({
     ? [...START_PLAN.all, ...START_PLAN[coachSection]].filter((l) => fadeAllows(l.priority, testNumber))
     : [];
 
-  const config = SECTION_CONFIG[section] || { name: section, timeMinutes: 45, icon: '📋' };
+  const config = SECTION_CONFIG[section] || { name: section, timeMinutes: 45, icon: ClipboardList };
   const pkg = EXAM_PACKAGES.find(p => formId.startsWith(`${p.prefix}_`));
   const formLabel = pkg ? pkg.label : formId;
 
@@ -91,7 +91,7 @@ export function SimulationStartDialog({
 
       <Card className="w-full">
         <CardHeader className="text-center pb-4">
-          <div className="text-4xl mb-2">{config.icon}</div>
+          <config.icon className="mx-auto mb-2 h-9 w-9 text-navy" aria-hidden="true" />
           <CardTitle className="text-2xl">ACT {config.name}</CardTitle>
           <CardDescription className="text-base">
             {formLabel}
