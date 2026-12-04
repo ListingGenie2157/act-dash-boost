@@ -6,7 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Upload, FileText, CheckCircle, AlertTriangle, Download, Play } from 'lucide-react';
+import { Upload, FileText, CheckCircle, AlertTriangle, Download } from 'lucide-react';
 import { logger } from '@/lib/logger';
 import { reportError } from '@/lib/errorReporter';
 import { buildImportRows, onlyNewRows, type ImportError, type StagingInsert } from '@/lib/questionImport';
@@ -26,40 +26,6 @@ export default function AdminImport() {
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedFiles(event.target.files);
     setResults(null);
-  };
-
-  const loadFormAFiles = async () => {
-    const files = [
-      { name: 'form_a_english.csv', path: '/import-data/form_a_english.csv' },
-      { name: 'form_a_math.csv', path: '/import-data/form_a_math.csv' },
-      { name: 'form_a_reading.csv', path: '/import-data/form_a_reading.csv' },
-      { name: 'form_a_science.csv', path: '/import-data/form_a_science.csv' },
-    ];
-
-    try {
-      const fileList = new DataTransfer();
-      
-      for (const fileInfo of files) {
-        const response = await fetch(fileInfo.path);
-        if (response.ok) {
-          const content = await response.text();
-          const file = new File([content], fileInfo.name, { type: 'text/csv' });
-          fileList.items.add(file);
-        }
-      }
-      
-      setSelectedFiles(fileList.files);
-      toast({
-        title: "Form A Files Loaded",
-        description: `Loaded ${fileList.files.length} Form A files for import.`,
-      });
-    } catch (error) {
-      toast({
-        title: "Failed to load files",
-        description: "Could not load the Form A files. Please upload them manually.",
-        variant: "destructive",
-      });
-    }
   };
 
   const processFiles = async () => {
@@ -224,10 +190,6 @@ export default function AdminImport() {
                 <Button variant="outline" size="sm" onClick={downloadTemplate}>
                   <Download className="h-4 w-4 mr-2" />
                   Template
-                </Button>
-                <Button variant="outline" size="sm" onClick={loadFormAFiles}>
-                  <Play className="h-4 w-4 mr-2" />
-                  Load Form A
                 </Button>
               </div>
             </div>

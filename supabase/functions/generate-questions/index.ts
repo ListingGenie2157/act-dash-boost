@@ -155,61 +155,40 @@ const SIMULATION_PASSAGE_PROMPTS: Record<string, Record<string, string>> = {
   }
 };
 
-const SKILL_DESCRIPTIONS: Record<string, string> = {
-  // Math skills
-  "M1.A": "Pre-Algebra: Basic operations and number properties",
-  "M1.B": "Pre-Algebra: Fractions, decimals, and percents",
-  "M1.C": "Pre-Algebra: Factors, multiples, and primes",
-  "M2.A": "Algebra: Solving linear equations",
-  "M2.B": "Algebra: Inequalities",
-  "M2.C": "Algebra: Systems of equations",
-  "M3.A": "Geometry: Lines and angles",
-  "M3.B": "Geometry: Triangles and polygons",
-  "M3.C": "Geometry: Circles",
-  "M3.D": "Geometry: Area and perimeter",
-  "M4.A": "Functions: Function notation and evaluation",
-  "M4.B": "Functions: Graphs of functions",
-  "M5.A": "Statistics: Mean, median, mode",
-  "M5.B": "Statistics: Probability",
-  "M6.A": "Trigonometry: Basic trig ratios",
-  "M6.B": "Trigonometry: Trig identities and equations",
-  // Science skills
-  "S1.A": "Data Representation: Reading graphs and tables",
-  "S1.B": "Data Representation: Identifying trends and patterns",
-  "S1.C": "Data Representation: Interpolation and extrapolation",
-  "S2.A": "Research Summaries: Understanding experimental design",
-  "S2.B": "Research Summaries: Identifying variables",
-  "S2.C": "Research Summaries: Drawing conclusions from experiments",
-  "S3.A": "Conflicting Viewpoints: Comparing scientific hypotheses",
-  "S3.B": "Conflicting Viewpoints: Identifying supporting evidence",
-  "S4.A": "Scientific Reasoning: Cause and effect relationships",
-  "S4.B": "Scientific Reasoning: Making predictions",
-  "S5.A": "Applied Science: Biology concepts",
-  "S5.B": "Applied Science: Chemistry concepts",
-  "S5.C": "Applied Science: Physics concepts",
-  "S5.D": "Applied Science: Earth science concepts",
-  // Reading skills
-  "R1.A": "Key Ideas: Main idea and central themes",
-  "R1.B": "Key Ideas: Supporting details",
-  "R1.C": "Key Ideas: Summarizing content",
-  "R2.A": "Craft and Structure: Word meaning in context",
-  "R2.B": "Craft and Structure: Author's purpose and perspective",
-  "R2.C": "Craft and Structure: Text structure and organization",
-  "R3.A": "Integration: Making inferences",
-  "R3.B": "Integration: Comparing and contrasting",
-  // English skills
-  "E1.A": "Conventions: Punctuation",
-  "E1.B": "Conventions: Sentence structure",
-  "E1.C": "Conventions: Subject-verb agreement",
-  "E2.A": "Production: Topic development",
-  "E2.B": "Production: Organization and cohesion",
-  "E3.A": "Knowledge: Word choice and style",
+// Skill codes come from the skills table (id = code such as "M4.B"), the same
+// source mastery tracking and study plans use. Never keep a copy here: an old
+// hard-coded list once tagged new questions with the wrong skills.
+const SECTION_SUBJECT: Record<string, string> = {
+  math: "Math",
+  science: "Science",
+  reading: "Reading",
+  english: "English",
 };
 
-// Get skill codes for a section
-function getSkillsForSection(section: string): string[] {
-  const prefix = section.charAt(0).toUpperCase();
-  return Object.keys(SKILL_DESCRIPTIONS).filter(k => k.startsWith(prefix));
+type SkillRow = { id: string; name: string; cluster: string; subject: string };
+
+// deno-lint-ignore no-explicit-any
+async function loadSkills(supabase: any): Promise<SkillRow[]> {
+  const { data, error } = await supabase.from("skills").select("id, name, cluster, subject").order("id");
+  if (error) throw new Error(`Failed to load skills: ${error.message}`);
+  return (data ?? []) as SkillRow[];
+}
+
+function describeSkills(skills: SkillRow[]): string {
+  return skills.map((s) => `- ${s.id}: ${s.cluster}: ${s.name}`).join("\n");
+}
+
+/** Codes in `questions` that aren't real skills. */
+function unknownSkillCodes(questions: { skill_code: string }[], skills: SkillRow[]): string[] {
+  const known = new Set(skills.map((s) => s.id));
+  return [...new Set(questions.map((q) => q.skill_code).filter((code) => !known.has(code)))];
+}
+
+function badSkillResponse(codes: string[], corsHeaders: Record<string, string>) {
+  return new Response(
+    JSON.stringify({ error: `Unknown skill codes: ${codes.join(", ")}. Use codes from the skills table.` }),
+    { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+  );
 }
 
 serve(async (req) => {
@@ -339,6 +318,9 @@ serve(async (req) => {
         ? existingItems[0].ord + 1 
         : 1;
 
+      const badCodes = unknownSkillCodes(questionsToInsert, await loadSkills(supabase));
+      if (badCodes.length) return badSkillResponse(badCodes, corsHeaders);
+
       // Prepare items for insertion
       const items = questionsToInsert.map((q: GeneratedQuestion, idx: number) => ({
         form_id: formId,
@@ -420,6 +402,9 @@ serve(async (req) => {
         ? existingItems[0].ord + 1 
         : 1;
 
+      const badSimCodes = unknownSkillCodes(simQuestionsToInsert, await loadSkills(supabase));
+      if (badSimCodes.length) return badSkillResponse(badSimCodes, corsHeaders);
+
       // Prepare items for insertion
       const items = simQuestionsToInsert.map((q: GeneratedQuestion, idx: number) => ({
         form_id: form_id,
@@ -478,11 +463,8 @@ serve(async (req) => {
           });
         }
 
-        const skills = getSkillsForSection(sectionLower);
-        const skillDescriptions = skills.map(code => {
-          const desc = SKILL_DESCRIPTIONS[code] || code;
-          return `- ${code}: ${desc}`;
-        }).join("\n");
+        const skills = (await loadSkills(supabase)).filter((s) => s.subject === SECTION_SUBJECT[sectionLower]);
+        const skillDescriptions = describeSkills(skills);
 
         const systemPrompt = SECTION_PROMPTS[sectionLower];
         const userPrompt = `${passagePrompt}
@@ -707,11 +689,8 @@ Each question must:
       }
 
       // For non-passage sections (Math)
-      const skills = getSkillsForSection(sectionLower);
-      const skillDescriptions = skills.map(code => {
-        const desc = SKILL_DESCRIPTIONS[code] || code;
-        return `- ${code}: ${desc}`;
-      }).join("\n");
+      const skills = (await loadSkills(supabase)).filter((s) => s.subject === SECTION_SUBJECT[sectionLower]);
+      const skillDescriptions = describeSkills(skills);
 
       const questionCount = (batchCount as number) || 10;
       const systemPrompt = SECTION_PROMPTS[sectionLower];
@@ -725,10 +704,10 @@ CRITICAL - ANSWER DISTRIBUTION:
 - For ${questionCount} questions, aim for approximately ${Math.ceil(questionCount/4)} correct answers per letter
 - Randomize where you place the correct answer for each question
 
-Difficulty distribution:
-- 30% Easy (questions 1-18 typically)
-- 50% Medium (questions 19-45 typically)
-- 20% Hard (questions 46-60 typically)
+Difficulty distribution (the enhanced ACT Math section has 45 questions, getting harder as it goes):
+- 30% Easy
+- 50% Medium
+- 20% Hard
 
 Each question must have:
 - Clear, unambiguous problem statement
@@ -851,10 +830,11 @@ Each question must have:
     }
 
     // Build skill descriptions for the prompt
-    const skillDescriptions = skill_codes.map((code: string) => {
-      const desc = SKILL_DESCRIPTIONS[code] || code;
-      return `- ${code}: ${desc}`;
-    }).join("\n");
+    const allSkills = await loadSkills(supabase);
+    const requestedSkills = allSkills.filter((s) => skill_codes.includes(s.id));
+    const missingCodes = skill_codes.filter((code) => !requestedSkills.some((s) => s.id === code));
+    if (missingCodes.length) return badSkillResponse(missingCodes, corsHeaders);
+    const skillDescriptions = describeSkills(requestedSkills);
 
     const difficultyInstructions = difficulty_distribution 
       ? `Difficulty distribution: ${JSON.stringify(difficulty_distribution)}`

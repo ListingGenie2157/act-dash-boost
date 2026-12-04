@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -30,58 +30,44 @@ interface GeneratedQuestion {
   approved?: boolean;
 }
 
-const SECTION_SKILLS: Record<string, { code: string; name: string }[]> = {
-  math: [
-    { code: "M1.A", name: "Pre-Algebra: Basic operations" },
-    { code: "M1.B", name: "Pre-Algebra: Fractions & percents" },
-    { code: "M1.C", name: "Pre-Algebra: Factors & primes" },
-    { code: "M2.A", name: "Algebra: Linear equations" },
-    { code: "M2.B", name: "Algebra: Inequalities" },
-    { code: "M2.C", name: "Algebra: Systems of equations" },
-    { code: "M3.A", name: "Geometry: Lines & angles" },
-    { code: "M3.B", name: "Geometry: Triangles & polygons" },
-    { code: "M3.C", name: "Geometry: Circles" },
-    { code: "M3.D", name: "Geometry: Area & perimeter" },
-    { code: "M4.A", name: "Functions: Notation & evaluation" },
-    { code: "M4.B", name: "Functions: Graphs" },
-    { code: "M5.A", name: "Statistics: Mean, median, mode" },
-    { code: "M5.B", name: "Statistics: Probability" },
-  ],
-  science: [
-    { code: "S1.A", name: "Data Rep: Reading graphs" },
-    { code: "S1.B", name: "Data Rep: Identifying trends" },
-    { code: "S1.C", name: "Data Rep: Interpolation" },
-    { code: "S2.A", name: "Research: Experimental design" },
-    { code: "S2.B", name: "Research: Identifying variables" },
-    { code: "S2.C", name: "Research: Drawing conclusions" },
-    { code: "S3.A", name: "Viewpoints: Comparing hypotheses" },
-    { code: "S3.B", name: "Viewpoints: Supporting evidence" },
-    { code: "S4.A", name: "Reasoning: Cause & effect" },
-    { code: "S4.B", name: "Reasoning: Making predictions" },
-    { code: "S5.A", name: "Applied: Biology" },
-    { code: "S5.B", name: "Applied: Chemistry" },
-    { code: "S5.C", name: "Applied: Physics" },
-    { code: "S5.D", name: "Applied: Earth science" },
-  ],
-  reading: [
-    { code: "R1.A", name: "Key Ideas: Main idea" },
-    { code: "R1.B", name: "Key Ideas: Supporting details" },
-    { code: "R1.C", name: "Key Ideas: Summarizing" },
-    { code: "R2.A", name: "Craft: Word meaning" },
-    { code: "R2.B", name: "Craft: Author's purpose" },
-    { code: "R2.C", name: "Craft: Text structure" },
-    { code: "R3.A", name: "Integration: Inferences" },
-    { code: "R3.B", name: "Integration: Compare/contrast" },
-  ],
-  english: [
-    { code: "E1.A", name: "Conventions: Punctuation" },
-    { code: "E1.B", name: "Conventions: Sentence structure" },
-    { code: "E1.C", name: "Conventions: Subject-verb agreement" },
-    { code: "E2.A", name: "Production: Topic development" },
-    { code: "E2.B", name: "Production: Organization" },
-    { code: "E3.A", name: "Knowledge: Word choice & style" },
-  ],
+type SkillOption = { code: string; name: string };
+
+const SECTION_SUBJECT: Record<string, string> = {
+  math: "Math",
+  science: "Science",
+  reading: "Reading",
+  english: "English",
 };
+
+/** Skill list straight from the skills table, so codes always match what progress tracking uses. */
+function useSectionSkills() {
+  const [skillsBySection, setSkillsBySection] = useState<Record<string, SkillOption[]>>({});
+  useEffect(() => {
+    let cancelled = false;
+    supabase
+      .from("skills")
+      .select("id, name, subject, order_index")
+      .order("id")
+      .then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) {
+          toast.error("Couldn't load the skill list");
+          return;
+        }
+        const grouped: Record<string, SkillOption[]> = {};
+        for (const [section, subject] of Object.entries(SECTION_SUBJECT)) {
+          grouped[section] = (data ?? [])
+            .filter((row) => row.subject === subject)
+            .map((row) => ({ code: row.id, name: row.name }));
+        }
+        setSkillsBySection(grouped);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return skillsBySection;
+}
 
 const FORM_TARGETS: Record<string, { id: string; label: string }[]> = {
   math: [
@@ -108,6 +94,7 @@ const FORM_TARGETS: Record<string, { id: string; label: string }[]> = {
 
 export default function AdminQuestionGenerator() {
   const navigate = useNavigate();
+  const SECTION_SKILLS = useSectionSkills();
   const [section, setSection] = useState<string>("");
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const [targetFormId, setTargetFormId] = useState<string>("");
