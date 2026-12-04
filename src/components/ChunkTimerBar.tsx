@@ -2,7 +2,6 @@ import { useEffect, useState, useMemo } from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Zap, AlertTriangle, CheckCircle2 } from 'lucide-react';
-import { toast } from 'sonner';
 
 interface ChunkTimerBarProps {
   timeLeftSec: number;
@@ -24,7 +23,6 @@ export function ChunkTimerBar({
   isActive = true,
 }: ChunkTimerBarProps) {
   const [timeLeft, setTimeLeft] = useState(timeLeftSec);
-  const [lastChunkCompleted, setLastChunkCompleted] = useState(-1);
 
   // Calculate chunk information
   const chunks = useMemo(() => {
@@ -74,27 +72,7 @@ export function ChunkTimerBar({
     return () => clearInterval(interval);
   }, [timeLeft, isActive, onTimeEnd]);
 
-  // Chunk completion celebration
-  useEffect(() => {
-    if (currentChunk > lastChunkCompleted && currentChunk > 0) {
-      setLastChunkCompleted(currentChunk);
-      
-      const diff = Math.round(timeLeft - expectedTimeRemaining);
-      if (diff > 30) {
-        toast.success(`Chunk ${currentChunk} complete! You're ${Math.round(diff / 60)} min ahead! 🚀`, {
-          duration: 4000,
-        });
-      } else if (diff < -30) {
-        toast.warning(`Chunk ${currentChunk} done. Pick up the pace - ${Math.abs(Math.round(diff / 60))} min behind.`, {
-          duration: 4000,
-        });
-      } else {
-        toast.info(`Chunk ${currentChunk} complete! Right on pace! 👍`, {
-          duration: 3000,
-        });
-      }
-    }
-  }, [currentChunk, lastChunkCompleted, timeLeft, expectedTimeRemaining]);
+  // Chunk results are shown on the bar itself. Spoken pacing comes from Ledge (src/lib/coach), not pop-ups.
 
   const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);

@@ -209,7 +209,7 @@ export default function ParentPortal() {
   return (
     <div className="container mx-auto p-6 space-y-6">
       <div className="flex items-center gap-3 mb-6">
-        <DollarSign className="w-8 h-8 text-green-600" />
+        <DollarSign className="w-8 h-8 text-trail-ink" />
         <h1 className="text-3xl font-bold">Parent Rewards Portal</h1>
       </div>
 

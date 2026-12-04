@@ -157,7 +157,7 @@ export const calculatorLessons: CalculatorLesson[] = [
     interactiveSteps: [
       {
         instruction: 'Press MATH to open the math menu',
-        buttonId: 'MATH',
+        buttonId: 'math',
         screenDisplay: 'MATH NUM CPX',
         hint: 'MATH button is in the top row, left side'
       },
@@ -169,13 +169,13 @@ export const calculatorLessons: CalculatorLesson[] = [
       },
       {
         instruction: 'Enter the equation: X² - 7X + 12',
-        buttonId: 'X',
+        buttonId: 'x-t-theta-n',
         screenDisplay: 'eqn:0=X²-7X+12',
         hint: 'Use X^2 for X², then -7X+12'
       },
       {
         instruction: 'Press ENTER, then enter initial guess (try 0)',
-        buttonId: 'ENTER',
+        buttonId: 'enter',
         screenDisplay: 'X=3',
         hint: 'After ENTER, type 0 for X guess, then press ALPHA+ENTER to solve'
       }
@@ -309,13 +309,13 @@ export const calculatorLessons: CalculatorLesson[] = [
       },
       {
         instruction: 'Press MATH to access mathematical functions',
-        buttonId: 'MATH',
+        buttonId: 'math',
         screenDisplay: 'MATH menu',
         hint: 'The MATH button is in the top row'
       },
       {
         instruction: 'The cursor should be on "1:►Frac". Press ENTER',
-        buttonId: 'ENTER',
+        buttonId: 'enter',
         screenDisplay: '5/8',
         hint: 'Just press ENTER - ►Frac is already highlighted'
       }

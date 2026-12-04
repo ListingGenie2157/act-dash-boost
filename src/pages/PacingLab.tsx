@@ -40,10 +40,6 @@ const PacingLab = () => {
   return (
     <div className="container mx-auto p-6 max-w-6xl">
       <div className="mb-10">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-secondary border border-white/[0.06] mb-4">
-          <Timer className="w-4 h-4 text-primary" />
-          <span className="text-sm font-medium text-primary">Pacing Lab</span>
-        </div>
         <h1 className="text-3xl md:text-4xl font-bold mb-2 text-foreground">Master Your Pace</h1>
         <p className="text-muted-foreground max-w-2xl">
           Time management is worth 3-5 points on the ACT. Build speed with timed drills or practice full sections with coached pacing.
@@ -146,17 +142,17 @@ const PacingLab = () => {
             <div className="flex-1 space-y-4">
               <h3 className="text-2xl font-bold">Why Pacing Training Works</h3>
               <div className="grid md:grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-secondary border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-secondary border border-border">
                   <TrendingUp className="w-5 h-5 text-primary mb-2" />
                   <h4 className="font-semibold mb-1">Build Instincts</h4>
                   <p className="text-sm text-muted-foreground">Train your internal clock so you naturally know when to move on.</p>
                 </div>
-                <div className="p-4 rounded-xl bg-secondary border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-secondary border border-border">
                   <Zap className="w-5 h-5 text-primary mb-2" />
                   <h4 className="font-semibold mb-1">Reduce Anxiety</h4>
                   <p className="text-sm text-muted-foreground">Confident pacers don't panic. Practice builds calm under pressure.</p>
                 </div>
-                <div className="p-4 rounded-xl bg-secondary border border-white/[0.06]">
+                <div className="p-4 rounded-xl bg-secondary border border-border">
                   <Target className="w-5 h-5 text-primary mb-2" />
                   <h4 className="font-semibold mb-1">Maximize Points</h4>
                   <p className="text-sm text-muted-foreground">Never leave easy points on the table by running out of time.</p>

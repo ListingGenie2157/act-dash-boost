@@ -10,6 +10,11 @@ import { toast } from 'sonner';
 import { Brain, TrendingUp, Target, Clock, XCircle, CheckCircle, ChevronDown } from 'lucide-react';
 import { MissReasonTagger, type MissReason } from '@/components/MissReasonTagger';
 import { reportError } from '@/lib/errorReporter';
+import { PointsHiddenPanel } from '@/components/PointsHiddenPanel';
+import { SECTION_END_LINE } from '@/lib/coach/prompts';
+import type { PointsReport } from '@/lib/coach/pointsReport';
+import type { DebriefEntry } from '@/hooks/useCoach';
+import { MathText } from '@/components/MathText';
 
 interface SkillResult {
   skill_id: string;
@@ -39,6 +44,10 @@ interface SimulationSummary {
   avgTimeMs: number;
   perSkill: SkillResult[];
   missedQuestions?: MissedQuestion[];
+  /** Unanswered questions (counted as wrong in correctAnswers / totalQuestions). */
+  blanks?: number;
+  /** Question id to its number on the test, so missed questions show "Q8", not their list position. */
+  questionNumbers?: Record<string, number>;
 }
 
 export default function SimulationResults() {
@@ -215,13 +224,13 @@ export default function SimulationResults() {
 
   const generateStudyPlan = async () => {
     try {
-      toast.info('✨ Generating your personalized study plan...');
+      toast.info('Generating your personalized study plan...');
       
       const { error } = await supabase.functions.invoke('generate-study-plan');
 
       if (error) throw error;
 
-      toast.success('🎯 Your study plan is ready!');
+      toast.success('Your study plan is ready!');
       
       setTimeout(() => {
         navigate('/');
@@ -241,7 +250,7 @@ export default function SimulationResults() {
   const getRecommendation = (accuracy: number) => {
     if (accuracy >= 80) {
       return {
-        title: 'Outstanding Performance! 🎉',
+        title: 'Outstanding performance',
         message: 'You\'re performing at a high level. Keep up the momentum with more practice.',
         action: 'Continue Training',
         link: '/simulation'
@@ -255,7 +264,7 @@ export default function SimulationResults() {
       };
     } else {
       return {
-        title: 'Build Your Foundation 🎯',
+        title: 'Build your foundation',
         message: 'Let\'s strengthen your fundamentals with targeted lessons.',
         action: 'Start Learning',
         link: '/lessons'
@@ -287,8 +296,11 @@ export default function SimulationResults() {
     );
   }
 
+  const navState = location.state as { coached?: boolean; pointsReport?: PointsReport | null; coachLog?: DebriefEntry[] } | null;
+  const pointsReport = navState?.pointsReport ?? null;
   const recommendation = getRecommendation(summary.accuracy);
-  const missedQuestions = summary.missedQuestions || [];
+  const numberOf = (id: string) => summary.questionNumbers?.[id] ?? Number.MAX_SAFE_INTEGER;
+  const missedQuestions = [...(summary.missedQuestions || [])].sort((a, b) => numberOf(a.question_id) - numberOf(b.question_id));
   const allTagged = missedQuestions.length > 0 && taggedCount >= missedQuestions.length;
 
   return (
@@ -302,7 +314,7 @@ export default function SimulationResults() {
             </div>
             <CardTitle className="text-4xl mb-2">Simulation Complete!</CardTitle>
             <p className="text-muted-foreground">
-              Here's your performance breakdown
+              {navState?.coached ? SECTION_END_LINE : "Here's your performance breakdown"}
             </p>
           </CardHeader>
         </Card>
@@ -328,6 +340,9 @@ export default function SimulationResults() {
                   {summary.correctAnswers}/{summary.totalQuestions}
                 </div>
                 <p className="text-muted-foreground mt-2">Correct Answers</p>
+                {!!summary.blanks && (
+                  <p className="text-xs text-muted-foreground mt-1">{summary.blanks} left blank, counted as wrong</p>
+                )}
               </div>
               <div className="text-center flex flex-col items-center justify-center">
                 <div className="flex items-center gap-2 text-2xl font-bold">
@@ -339,6 +354,9 @@ export default function SimulationResults() {
             </div>
           </CardContent>
         </Card>
+
+        {/* Where your points are hidden (Coach Mode and Timed tests) */}
+        {pointsReport && <PointsHiddenPanel report={pointsReport} coachLog={navState?.coachLog} />}
 
         {/* Skill Breakdown */}
         {summary.perSkill.length > 0 && (
@@ -412,11 +430,11 @@ export default function SimulationResults() {
               {missedQuestions.map((q, i) => (
                 <div key={q.question_id} className="border rounded-lg p-4">
                   <div className="flex justify-between items-start mb-3">
-                    <Badge variant="outline">Q{i + 1}</Badge>
+                    <Badge variant="outline">Q{summary.questionNumbers?.[q.question_id] ?? i + 1}</Badge>
                     <Badge variant="secondary" className="text-xs">{q.skill_code}</Badge>
                   </div>
                   
-                  <p className="font-medium mb-3 text-sm">{q.question_text}</p>
+                  <p className="font-medium mb-3 text-sm"><MathText text={q.question_text} /></p>
                   
                   <div className="grid grid-cols-2 gap-2 mb-3 text-sm">
                     <div>
@@ -436,7 +454,7 @@ export default function SimulationResults() {
                         Show Explanation
                       </CollapsibleTrigger>
                       <CollapsibleContent className="mt-2 p-3 bg-muted/50 rounded text-sm">
-                        {q.explanation}
+                        <MathText text={q.explanation} />
                       </CollapsibleContent>
                     </Collapsible>
                   )}

@@ -133,12 +133,12 @@ export default function Diagnostic() {
 
                 {/* Thorough Diagnostic Option */}
                 <Card 
-                  className="p-6 cursor-pointer border-2 hover:border-secondary/50 hover:bg-secondary/5 transition-all duration-300"
+                  className="p-6 cursor-pointer border-2 hover:border-navy transition-all duration-300"
                   onClick={handleStartThorough}
                 >
                   <div className="flex flex-col items-center text-center space-y-4">
-                    <div className="p-4 rounded-full bg-secondary/10">
-                      <Timer className="w-8 h-8 text-secondary" />
+                    <div className="p-4 rounded-full bg-sky-2">
+                      <Timer className="w-8 h-8 text-navy" />
                     </div>
                     <div>
                       <h3 className="text-xl font-bold">Thorough Diagnostic</h3>

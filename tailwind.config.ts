@@ -6,7 +6,36 @@ export default {
   content: ['./index.html','./src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      fontFamily: {
+        display: ['Unbounded', 'system-ui', 'sans-serif'],
+        sans: ['Atkinson Hyperlegible', 'system-ui', 'sans-serif'],
+      },
+      textColor: {
+        // Orange is a fill colour; as text it needs the deeper ink to stay readable.
+        primary: {
+          DEFAULT: 'hsl(var(--primary-ink))',
+          foreground: 'hsl(var(--primary-foreground))',
+          glow: 'hsl(var(--primary-ink))',
+        },
+      },
       colors: {
+        sky: {
+          DEFAULT: 'hsl(var(--sky))',
+          2: 'hsl(var(--sky-2))',
+          3: 'hsl(var(--sky-3))',
+        },
+        navy: {
+          DEFAULT: 'hsl(var(--navy))',
+          2: 'hsl(var(--navy-2))',
+        },
+        contour: 'hsl(var(--contour))',
+        trail: {
+          DEFAULT: 'hsl(var(--orange))',
+          soft: 'hsl(var(--orange-soft))',
+          ink: 'hsl(var(--primary-ink))',
+        },
+        'ink-soft': 'hsl(var(--ink-soft))',
+        'on-navy': 'hsl(var(--on-navy))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',
@@ -70,13 +99,14 @@ export default {
         sm: 'calc(var(--radius) - 4px)'
       },
       boxShadow: {
-        'card': '0 8px 24px rgba(0,0,0,0.2)',
-        'glass': '0 24px 80px rgba(0,0,0,0.65), 0 0 0 0.5px rgba(255,255,255,0.04), inset 0 1px 0 rgba(255,255,255,0.07)',
-        'glow-teal': '0 0 30px rgba(45,212,191,0.15), 0 0 60px rgba(45,212,191,0.05)',
-        'glow-coral': '0 0 30px rgba(244,63,94,0.15), 0 0 60px rgba(244,63,94,0.05)',
+        'card': 'var(--shadow-card)',
+        'glass': 'var(--shadow-card)',
+        'lift': 'var(--shadow-strong)',
+        'glow-teal': 'var(--shadow-soft)',
+        'glow-coral': 'var(--shadow-soft)',
       },
       backgroundImage: {
-        'gradient-primary': 'linear-gradient(135deg, #2dd4bf 0%, #14b8a6 100%)',
+        'gradient-primary': 'linear-gradient(0deg, #FF6B1A, #FF6B1A)',
       },
     }
   },

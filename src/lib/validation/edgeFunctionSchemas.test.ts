@@ -8,6 +8,7 @@ import {
   validateInput,
   safeValidateInput,
 } from './edgeFunctionSchemas';
+import { EXAM_PACKAGES } from '@/lib/exams';
 
 describe('sessionStartSchema', () => {
   it('accepts valid input', () => {
@@ -17,6 +18,15 @@ describe('sessionStartSchema', () => {
       coached: false,
     });
     expect(result.success).toBe(true);
+  });
+
+  it('accepts every exam on the practice test page, including Coach Exams', () => {
+    for (const pkg of EXAM_PACKAGES) {
+      for (const [code, section] of [['EN', 'EN'], ['MA', 'MATH'], ['RD', 'RD'], ['SC', 'SCI']]) {
+        const result = sessionStartSchema.safeParse({ form_id: `${pkg.prefix}_${code}`, section, coached: pkg.coached });
+        expect(result.success, `${pkg.prefix}_${code}`).toBe(true);
+      }
+    }
   });
 
   it('rejects invalid form_id', () => {

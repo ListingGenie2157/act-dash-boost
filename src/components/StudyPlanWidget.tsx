@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Target, GraduationCap, RotateCcw, Zap, Clock, Play, ArrowRight, BookOpen, Timer, TestTube } from 'lucide-react';
+import { Target, GraduationCap, RotateCcw, Zap, Clock, Play, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import type { PlanTaskJson } from '@/types/studyPlan';
@@ -239,134 +237,78 @@ export function StudyPlanWidget({ hasStudyPlan = true }: StudyPlanWidgetProps) {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-bold">Today's Study Plan</h2>
+            <h2 className="text-2xl">Today’s plan</h2>
             <p className="text-muted-foreground text-sm mt-1">
-              {totalCount} tasks scheduled for today
+              {totalCount} {totalCount === 1 ? 'task' : 'tasks'}, in order
             </p>
             {summaryLine && <p className="text-sm mt-1">{summaryLine}</p>}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {/* Today's route: an ordered list, because the order is the plan */}
+        <ol className="glass-card divide-y divide-border">
           {tasks.map((task, idx) => {
             const config = TASK_CONFIG[task.type];
             if (!config) return null;
-            
             const Icon = config.icon;
             const today = localDateString();
-            
+            const isNext = idx === 0;
+
             return (
-              <Link 
-                key={idx} 
-                to={`/task/${today}/${idx}`}
-                className="block group"
-              >
-                <Card
-                  className={`
-                    relative overflow-hidden p-5 transition-all duration-300
-                    bg-card border border-white/[0.06]
-                    ${task.type === 'SIM' ? 'border-l-4 border-l-coral' : 'border-l-4 border-l-primary'}
-                    card-hover
-                  `}
+              <li key={idx}>
+                <Link
+                  to={`/task/${today}/${idx}`}
+                  className={`group flex items-center gap-4 px-5 sm:px-6 py-4 min-h-[76px] transition-colors hover:bg-sky focus-visible:bg-sky ${isNext ? 'bg-trail-soft/60' : ''}`}
                 >
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="bg-secondary rounded-lg p-2.5">
-                      <Icon className="h-5 w-5 text-muted-foreground" />
-                    </div>
-                    <Badge className="bg-secondary text-foreground border-0 text-xs">
-                      {config.label}
-                    </Badge>
-                  </div>
-                  
-                  <h3 className="text-base font-bold mb-2 line-clamp-1 text-foreground">
-                    {task.skill_name || config.description}
-                  </h3>
-                  <div className="space-y-0.5 mb-3">
-                    {task.skill_name && task.subject && (
-                      <p className="text-muted-foreground text-xs font-medium line-clamp-1">
-                        {task.subject} • {task.skill_name}
-                      </p>
-                    )}
-                    <p className="text-muted-foreground text-xs">
-                      {config.description}
-                    </p>
-                  </div>
-                  
-                  <div className="flex items-center gap-1.5 text-primary text-xs font-medium group-hover:text-primary transition-colors">
-                    <span>Start Now</span>
-                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </Card>
-              </Link>
+                  <span
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold tabular-nums ${
+                      isNext ? 'bg-trail text-navy' : 'bg-sky text-navy'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {idx + 1}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="font-bold text-foreground line-clamp-1">
+                        {task.skill_name || config.description}
+                      </span>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sky px-2 py-0.5 text-xs font-bold text-ink-soft">
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        {config.label}
+                      </span>
+                    </span>
+                    <span className="block text-sm text-muted-foreground line-clamp-1">
+                      {task.subject ? `${task.subject} · ` : ''}{config.description}
+                    </span>
+                  </span>
+                  <span className="hidden sm:inline-flex items-center gap-1.5 text-sm font-bold text-primary">
+                    {isNext ? 'Start' : 'Open'}
+                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none" aria-hidden="true" />
+                  </span>
+                  <ArrowRight className="sm:hidden h-4 w-4 shrink-0 text-ink-soft" aria-hidden="true" />
+                </Link>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
-        <div className="flex gap-3">
-          <Link to="/plan" className="flex-1">
-            <Button variant="default" className="w-full">
-              View 7-Day Plan
-            </Button>
-          </Link>
+        <div className="flex flex-wrap gap-3">
+          <Button asChild variant="outline">
+            <Link to="/plan">See the whole week</Link>
+          </Button>
           <Button
-            variant="secondary"
-            className="flex-1 gap-2"
+            variant="ghost"
+            className="gap-2"
             onClick={generatePlan}
             disabled={generating}
           >
             <RotateCcw className={`h-4 w-4 ${generating ? 'animate-spin' : ''}`} />
-            {generating ? 'Regenerating...' : 'Regenerate Plan'}
+            {generating ? 'Rebuilding…' : 'Rebuild plan'}
           </Button>
         </div>
       </div>
 
-      {/* Quick Access Section */}
-      <div className="space-y-3">
-        <h3 className="text-lg font-semibold">Quick Access</h3>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Link to="/lessons" className="block group">
-            <Card className="p-6 transition-all duration-300 card-hover">
-              <div className="flex flex-col items-center text-center gap-3">
-                <div className="p-3 rounded-xl bg-secondary transition-colors">
-                  <BookOpen className="h-6 w-6 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-semibold text-base mb-1">Lessons Library</p>
-                  <p className="text-sm text-muted-foreground">Browse all topics</p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-          
-          <Link to="/drills" className="block group">
-            <Card className="p-6 transition-all duration-300 card-hover">
-              <div className="flex flex-col items-center text-center gap-3">
-                <div className="p-3 rounded-xl bg-secondary transition-colors">
-                  <Timer className="h-6 w-6 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-semibold text-base mb-1">Timed Drills</p>
-                  <p className="text-sm text-muted-foreground">Practice under pressure</p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-          
-          <Link to="/simulation" className="block group">
-            <Card className="p-6 transition-all duration-300 card-hover">
-              <div className="flex flex-col items-center text-center gap-3">
-                <div className="p-3 rounded-xl bg-secondary transition-colors">
-                  <TestTube className="h-6 w-6 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="font-semibold text-base mb-1">Full Simulations</p>
-                  <p className="text-sm text-muted-foreground">Take practice tests</p>
-                </div>
-              </div>
-            </Card>
-          </Link>
-        </div>
-      </div>
     </div>
   );
 }

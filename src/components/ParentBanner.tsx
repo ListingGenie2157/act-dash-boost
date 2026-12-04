@@ -81,14 +81,14 @@ export const ParentBanner = () => {
   }
 
   return (
-    <Card className="p-4 mb-4 bg-gradient-to-r from-green-50 to-emerald-50 border-green-200">
+    <Card className="p-4 mb-4 bg-card">
       <div className="flex items-center gap-3">
-        <div className="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center">
-          <DollarSign className="w-5 h-5 text-green-600" />
+        <div className="w-10 h-10 bg-trail-soft rounded-full flex items-center justify-center">
+          <DollarSign className="w-5 h-5 text-trail-ink" />
         </div>
         <div>
-          <h3 className="font-semibold text-green-800">Potential Today</h3>
-          <p className="text-green-600">
+          <h3 className="font-semibold text-navy">Potential Today</h3>
+          <p className="text-ink-soft">
             ${(potentialEarnings / 100).toFixed(2)} available to earn
           </p>
         </div>

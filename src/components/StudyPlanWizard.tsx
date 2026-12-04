@@ -18,6 +18,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { CalendarIcon, CheckCircle2, ArrowLeft, ArrowRight } from 'lucide-react';
 import { format, addYears, startOfToday } from 'date-fns';
 import { supabase } from '@/integrations/supabase/client';
+import { saveTimeMultiplier, normalizeMultiplier } from '@/utils/accommodations';
 import { toast } from 'sonner';
 
 interface StudyPlanWizardProps {
@@ -100,19 +101,11 @@ export function StudyPlanWizard({ open, onOpenChange, onPlanGenerated }: StudyPl
         }
       }
 
-      // 3. Save accommodations
-      if (form.accommodations !== '100') {
-        const { error: accommodationsError } = await supabase
-          .from('accommodations')
-          .upsert({
-            user_id: user.id,
-            time_multiplier: parseFloat(form.accommodations) / 100,
-            accommodation_type: form.accommodations === '150' ? 'time_and_half' : 'double_time',
-          }, { onConflict: 'user_id' });
-
-        if (accommodationsError) {
-          reportError(accommodationsError instanceof Error ? accommodationsError : new Error(String(accommodationsError)), { component: 'StudyPlanWizard', source: 'accommodations' });
-        }
+      // 3. Save accommodations (always, so choosing "No accommodations" clears an earlier setting)
+      try {
+        await saveTimeMultiplier(normalizeMultiplier(parseFloat(form.accommodations) / 100));
+      } catch (accommodationsError) {
+        reportError(accommodationsError instanceof Error ? accommodationsError : new Error(String(accommodationsError)), { component: 'StudyPlanWizard', source: 'accommodations' });
       }
 
       // 4. Save study preferences

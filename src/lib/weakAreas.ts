@@ -107,27 +107,28 @@ export function getPriorityColor(priority: 'critical' | 'high' | 'medium'): {
   border: string;
   badge: string;
 } {
+  // The skill name stays navy; only the badge carries the priority colour.
   switch (priority) {
     case 'critical':
       return {
-        bg: 'bg-card border-l-4 border-l-coral',
-        text: 'text-coral',
-        border: 'border-white/[0.06]',
-        badge: 'bg-coral/10 text-coral',
+        bg: 'bg-card',
+        text: 'text-foreground',
+        border: 'border-border',
+        badge: 'border-0 bg-trail-soft text-navy',
       };
     case 'high':
       return {
-        bg: 'bg-card border-l-4 border-l-primary',
-        text: 'text-primary',
-        border: 'border-white/[0.06]',
-        badge: 'bg-primary/10 text-primary',
+        bg: 'bg-card',
+        text: 'text-foreground',
+        border: 'border-border',
+        badge: 'border-0 bg-sky-2 text-navy',
       };
     case 'medium':
       return {
-        bg: 'bg-card border-l-4 border-l-white/10',
-        text: 'text-muted-foreground',
-        border: 'border-white/[0.06]',
-        badge: 'bg-secondary text-muted-foreground',
+        bg: 'bg-card',
+        text: 'text-foreground',
+        border: 'border-border',
+        badge: 'border-0 bg-sky text-ink-soft',
       };
   }
 }

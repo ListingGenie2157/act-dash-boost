@@ -1,16 +1,14 @@
 # ACT Skill Codes Reference
 
-**Complete reference of all 129 skill codes for content creation and data import**
+**All 120 skill codes, copied from the `skills` table on 2026-12-04.**
 
-Use these exact skill codes when:
-- Generating questions with AI (Gemini, ChatGPT, etc.)
-- Creating TSV import files
-- Importing lesson content
-- Mapping questions to skills
+The `skills` table is the source of truth: if this file and the table ever disagree, the table wins.
+
+Use these exact codes when tagging questions, writing import files, or importing lessons.
 
 ---
 
-## ENGLISH (42 skills)
+## ENGLISH (47 skills)
 
 ### Verbs & Sentence Foundations
 - **E1.A** — Subject–Verb Agreement
@@ -46,9 +44,9 @@ Use these exact skill codes when:
 - **E5.C** — Semicolons
 - **E5.D** — Apostrophes (Time & Quantity)
 - **E5.D2** — Apostrophes (Irregular Names)
-- **E5.X** — Apostrophes (Possessive)
 - **E5.E** — Hyphens
 - **E5.F** — Dashes & Colons
+- **E5.X** — Apostrophes (Possessive)
 
 ### Sentence Combining & Transitions
 - **E6.A** — Sentence Combining
@@ -71,186 +69,140 @@ Use these exact skill codes when:
 
 ### Mixed Mastery & Practice
 - **E9.A** — Grammar & Punctuation Review
-- **E9.B** — Mixed Editing Practice
+- **E9.B** — Sentence & Style Review
+- **E9.C** — Comprehensive Review Test
 
----
+### Capstone & Timed Practice
+- **E10.A** — ACT English Practice Test 1
+- **E10.B** — ACT English Practice Test 2
+- **E10.C** — Cumulative Grammar Capstone
 
-## MATH (43 skills)
+## MATH (46 skills)
 
-### Pre-Algebra & Number Operations
-- **M1.A** — Integer Operations
-- **M1.B** — Fraction Operations
-- **M1.C** — Decimal & Percent Operations
-- **M1.D** — Order of Operations
-- **M1.E** — Properties of Numbers
-- **M1.F** — Exponent Rules (Integer Exponents)
-- **M1.G** — Scientific Notation
-- **M1.H** — Ratios & Proportions
-- **M1.I** — Unit Conversions
+### Number & Quantity
+- **M1.A** — Exponents & Roots
+- **M1.B** — Scientific Notation
+- **M1.C** — Ratios & Proportions
+- **M1.D** — Percents & Percent Change
+- **M1.E** — Units & Dimensional Analysis
 
-### Elementary Algebra
-- **M2.A** — Evaluating Algebraic Expressions
-- **M2.B** — Simplifying Expressions (Combining Like Terms)
-- **M2.C** — Solving Linear Equations (One Variable)
-- **M2.D** — Solving Linear Inequalities
-- **M2.E** — Writing Expressions from Word Problems
-- **M2.F** — Multiplying Binomials (FOIL)
-- **M2.G** — Factoring (GCF, Difference of Squares)
+### Algebra I
+- **M2.A** — Solving Linear Equations
+- **M2.B** — Systems of Equations
+- **M2.C** — Linear Inequalities
+- **M2.D** — Absolute Value Equations
 
-### Intermediate Algebra
-- **M3.A** — Quadratic Equations (Factoring)
-- **M3.B** — Quadratic Equations (Quadratic Formula)
-- **M3.C** — Systems of Equations
-- **M3.D** — Exponent Rules (Rational Exponents)
-- **M3.E** — Radicals & Radical Expressions
-- **M3.F** — Polynomial Operations
-- **M3.G** — Absolute Value Equations
-- **M3.H** — Rational Expressions
+### Quadratics & Polynomials
+- **M3.A** — Factoring Quadratic Equations
+- **M3.B** — Quadratic Formula & Discriminant
+- **M3.C** — Completing the Square
+- **M3.D** — Polynomial Operations
+- **M3.E** — Rational Expressions & Equations
+
+### Functions & Graphs
+- **M4.A** — Function Basics & Notation
+- **M4.B** — Domain & Range
+- **M4.C** — Transformations of Functions
+- **M4.D** — Inverse & Composite Functions
+
+### Exponentials & Logarithms
+- **M5.A** — Exponential Growth & Decay
+- **M5.B** — Logarithmic Rules
+- **M5.C** — Solve Exponential & Log Equations
+
+### Geometry (Plane)
+- **M6.A** — Triangle Basics & Similarity
+- **M6.B** — Special Right Triangles
+- **M6.C** — Circle Properties
+- **M6.D** — Polygons & Angles
 
 ### Coordinate Geometry
-- **M4.A** — Graphing Points & Lines
-- **M4.B** — Slope & Slope-Intercept Form
-- **M4.C** — Equation of a Line (Point-Slope, Standard Form)
-- **M4.D** — Parallel & Perpendicular Lines
-- **M4.E** — Distance & Midpoint Formulas
-- **M4.F** — Graphing Parabolas & Circles
-
-### Plane Geometry
-- **M5.A** — Angle Relationships
-- **M5.B** — Properties of Triangles
-- **M5.C** — Pythagorean Theorem
-- **M5.D** — Special Right Triangles (30-60-90, 45-45-90)
-- **M5.E** — Area & Perimeter (2D Shapes)
-- **M5.F** — Volume & Surface Area (3D Shapes)
-- **M5.G** — Circles (Circumference, Area, Arc Length)
-- **M5.H** — Properties of Quadrilaterals
+- **M7.A** — Slope & Rate of Change
+- **M7.B** — Distance & Midpoint Formula
+- **M7.C** — Parallel & Perpendicular Lines
+- **M7.D** — Conic Sections Basics
 
 ### Trigonometry
-- **M6.A** — Basic Trigonometric Ratios (SOH-CAH-TOA)
-- **M6.B** — Trigonometric Values of Common Angles
-- **M6.C** — Trigonometric Identities
-- **M6.D** — Graphing Trigonometric Functions
+- **M8.A** — Trigonometric Ratios (SOH-CAH-TOA)
+- **M8.B** — Special Angles & Unit Circle
+- **M8.C** — Trig Applications
+- **M8.D** — Law of Sines & Cosines
 
-### Functions & Data Analysis
-- **M7.A** — Function Notation & Evaluation
-- **M7.B** — Domain & Range
-- **M7.C** — Mean, Median, Mode
-- **M7.D** — Probability
+### Statistics & Probability
+- **M9.A** — Mean Median & Mode
+- **M9.B** — Standard Deviation & Spread
+- **M9.C** — Probability Fundamentals
+- **M9.D** — Permutations & Combinations
+- **M9.E** — Conditional Probability
 
----
+### Modeling & Applications
+- **M10.A** — Rates & Work Problems
+- **M10.B** — Mixture Problems
+- **M10.C** — Piecewise Functions
+- **M10.D** — Simple vs. Compound Interest
+- **M10.E** — Matrices & Determinants
 
-## READING (22 skills)
+### Capstone & Timed Practice
+- **M10.F** — ACT Math Practice Test 1
+- **M10.G** — ACT Math Practice Test 2
+- **M10.H** — Math Skills Review Capstone
 
-### Literal Comprehension
-- **R1.A** — Explicit Details
-- **R1.B** — Main Idea & Purpose
-- **R1.C** — Sequence & Chronology
-- **R1.D** — Cause & Effect
-- **R1.E** — Compare & Contrast
+## READING (16 skills)
 
-### Inference & Interpretation
-- **R2.A** — Inferring Meaning from Context
-- **R2.B** — Character Analysis & Motivation
-- **R2.C** — Tone & Mood
-- **R2.D** — Implied Ideas & Suggestions
-- **R2.E** — Author's Perspective & Point of View
+### Question Types
+- **R1.A** — Main Idea & Central Theme
+- **R1.B** — Detail & Evidence Questions
+- **R1.C** — Inference & Implication
+- **R1.D** — Function of a Line or Paragraph
+- **R1.E** — Vocabulary in Context
 
-### Vocabulary & Craft
-- **R3.A** — Vocabulary in Context
-- **R3.B** — Figurative Language
-- **R3.C** — Rhetorical Devices
-- **R3.D** — Structure & Organization
+### Passage Strategies
+- **R2.A** — Literary Narrative Approach
+- **R2.B** — Social Science Passage Approach
+- **R2.C** — Humanities Passage Approach
+- **R2.D** — Natural Science Passage Approach
 
-### Synthesis & Evaluation
-- **R4.A** — Synthesizing Information
-- **R4.B** — Author's Purpose & Argument
-- **R4.C** — Evaluating Evidence
-- **R4.D** — Making Connections
+### Structural Skills
+- **R3.A** — Structure & Organization
+- **R3.B** — Point of View & Style
+- **R3.C** — Paired Passage Comparison
 
-### Paired Passages & Comparative Reading
-- **R5.A** — Comparing Viewpoints
-- **R5.B** — Synthesizing Multiple Texts
-- **R5.C** — Contrasting Arguments
-- **R5.D** — Analyzing Relationships Between Texts
+### Data-in-Passage
+- **R4.A** — Reading Figures & Tables
+- **R4.B** — Integrating Text & Data
 
----
+### Timing & Strategy
+- **R5.A** — Timing & Order Strategy
+- **R5.B** — Elimination & Confidence Ranking
 
-## SCIENCE (22 skills)
+## SCIENCE (11 skills)
 
 ### Data Representation
-- **S1.A** — Reading Tables & Charts
-- **S1.B** — Interpreting Graphs
-- **S1.C** — Trends & Patterns in Data
-- **S1.D** — Interpolation & Extrapolation
-- **S1.E** — Unit Conversions in Data
+- **S1.A** — Interpreting Graphs & Tables
+- **S1.B** — Understanding Units & Scales
+- **S1.C** — Identifying Trends & Patterns
 
 ### Research Summaries
-- **S2.A** — Experimental Design
-- **S2.B** — Identifying Variables (IV, DV, Controls)
-- **S2.C** — Understanding Procedures
-- **S2.D** — Interpreting Experimental Results
-- **S2.E** — Evaluating Hypotheses
+- **S2.A** — Experimental Variables & Controls
+- **S2.B** — Comparing Multiple Experiments
 
 ### Conflicting Viewpoints
-- **S3.A** — Identifying Main Arguments
-- **S3.B** — Comparing Theories
-- **S3.C** — Evaluating Evidence for Claims
-- **S3.D** — Synthesizing Viewpoints
+- **S3.A** — Conflicting Viewpoints Strategy
+- **S3.B** — Evaluating Hypotheses & Evidence
 
-### Scientific Reasoning
-- **S4.A** — Applying Scientific Concepts
-- **S4.B** — Making Predictions
-- **S4.C** — Drawing Conclusions
-- **S4.D** — Analyzing Cause & Effect
+### Math-in-Science
+- **S4.A** — Proportionality
+- **S4.B** — Applying Formulas in Context
 
-### Applied Science Knowledge
-- **S5.A** — Biology Concepts
-- **S5.B** — Chemistry Concepts
-- **S5.C** — Physics Concepts
-- **S5.D** — Earth Science Concepts
-
----
-
-## Usage Examples
-
-### For TSV Import (Questions)
-```
-form_id	section	ord	question	choice_a	choice_b	choice_c	choice_d	answer	explanation	skill_code	difficulty
-form_b	ENGLISH	1	[Question text]	Option A	Option B	Option C	Option D	A	[Explanation]	E1.A	2
-form_b	MATH	1	[Question text]	Option A	Option B	Option C	Option D	C	[Explanation]	M2.C	3
-```
-
-### For Lesson Content Import
-```json
-{
-  "skill_code": "M3.B",
-  "overview_html": "<h2>Quadratic Formula</h2>...",
-  "objectives": "Students will solve quadratic equations using the quadratic formula...",
-  ...
-}
-```
-
-### For AI Prompts
-```
-Generate 10 ACT Math questions covering these skills:
-- M2.C (Solving Linear Equations)
-- M3.A (Quadratic Equations - Factoring)
-- M4.B (Slope & Slope-Intercept Form)
-
-Use difficulty levels 2-3 and include detailed explanations.
-```
+### Strategy & Pitfalls
+- **S5.A** — Common Pitfalls & Trap Answers
+- **S5.B** — Time Management & Section Strategy
 
 ---
 
 ## Notes
 
-- **Total Skills:** 129 (42 English + 43 Math + 22 Reading + 22 Science)
-- **Skill Code Format:** Subject prefix + cluster number + letter identifier
-- **Case Sensitive:** Always use uppercase (e.g., `E1.A` not `e1.a`)
-- **Exact Match Required:** Database lookups are case-sensitive and exact
-- **No Code Column:** Skills use `id` as the primary identifier; `code` column is nullable/unused
-
----
-
-**Last Updated:** 2025-11-21  
-**Source:** `skills` table in production database
+- **Total skills:** 120 (47 English + 46 Math + 16 Reading + 11 Science)
+- **Format:** subject letter + cluster number + letter, e.g. `M4.B`. Always uppercase.
+- **Exact match required:** the code is the `id` column of `skills`; the `code` column is unused.
+- Review and capstone skills (for example E9.A–C, M10.F–H) have lessons but draw mixed practice questions.

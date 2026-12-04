@@ -54,8 +54,8 @@ Roles are stored in `public.user_roles` keyed on `(user_id, role)` with a `app_r
 | **Anonymous visitor** | Default | Landing page, /pricing, /terms, /privacy, /login, lead capture (`capture-lead`) |
 | **Student (authenticated)** | Email/password signup via Supabase Auth | All `/dashboard` routes, own profile, own sessions/attempts/responses, own error_bank, own study_plan_days, own mastery, own sim_results. Gated by **subscription** for `/simulation`, `/cheatsheets/*`, `/plan`, `/task/*`, `/lesson/*`, `/lessons`, `/drills*`, `/quiz/*`, `/weak-areas`, `/calculator-lab`, `/pacing-lab`, `/review/*` |
 | **Parent** | Row in `parent_links` (`parent_id`, `student_id`) | `/parent-portal` — read student mastery, study tasks, rewards_ledger; can issue rewards via `rewards_rules` |
-| **Admin** | `user_roles.role = 'admin'` | Bypasses `RequireSubscription` (and the matching server check in `session-fetch`, so admins can open practice tests); all `/admin-*` and `/admin/*` routes (Import, Lesson Import, Skill Codes, Question Generator, Simulation Generator); can run `cron-daily` manually via `AdminCronButton` |
-| **System / AI** | Service role (Edge Functions only) | `generate-study-plan`, `generate-questions`, `cron-daily`, `stripe-webhook`, `finish-diagnostic` — bypass RLS via service_role; **never exposed to client** |
+| **Admin** | `user_roles.role = 'admin'` | Bypasses `RequireSubscription` (and the matching server check in `session-fetch`, so admins can open practice tests); all `/admin-*` and `/admin/*` routes (Import, Lesson Import, Skill Codes); can run `cron-daily` manually via `AdminCronButton` |
+| **System / AI** | Service role (Edge Functions only) | `generate-study-plan`, `cron-daily`, `stripe-webhook`, `finish-diagnostic` — bypass RLS via service_role; **never exposed to client** |
 
 **Subscription gating** is enforced in two places: `src/components/RequireSubscription.tsx` (UI) AND server‑side checks in gated edge functions (e.g., `complete-task`, `session-start`).
 
@@ -329,9 +329,8 @@ In addition to DB lessons, Preppit ships a **calculator lesson library** (`src/d
 - `AdminImport.tsx` — bulk question import from CSV/TSV → `staging_items`. Adds questions and never deletes existing ones (skips ones already in the form); sends only `staging_items` columns and reports the rest; rejects 5‑choice rows; stores English/Math/Reading/Science (accepts EN/MATH/RD/SCI); real CSV parsing (quoted fields, line breaks, `#` template lines).
 - `AdminLessonImport.tsx` → `lesson_content`.
 - `AdminSkillCodes.tsx` — skills taxonomy.
-- `AdminQuestionGenerator.tsx` — AI question generation targeted at a form.
-- `AdminSimulationGenerator.tsx` — generate full Enhanced ACT simulations (50/45/36/40).
-- **Functions:** `import-questions`, `import-lesson-content`, `generate-questions`.
+- New questions and full simulations are written with Claude outside the app and brought in through `AdminImport`. (The in-app AI generator, `generate-questions`, was removed in Dec 2026.)
+- **Functions:** `import-questions`, `import-lesson-content`.
 - **Status:** ✅ Shipped.
 
 ### 3.23 Health & Monitoring
@@ -361,7 +360,7 @@ Dashboard widget shows today's tasks → finishing a lesson quiz, drill, review 
 `/pricing` → `create-checkout` mints Stripe Checkout Session → Stripe → webhook (`stripe-webhook`) writes `subscriptions` row idempotently (7‑day event dedupe via `stripe_webhook_events`) → `/subscription-success` calls `check-subscription` → redirect to `/dashboard`.
 
 ### 4.5 Admin Content Pipeline
-`/admin-import` → CSV upload → `import-questions` validates and writes to `staging_items` → admin promotes to `questions` + maps into `forms`/`form_questions` via `AdminSimulationGenerator`.
+`/admin-import` → CSV upload → `import-questions` validates and writes to `staging_items` → admin promotes to `questions` + maps into `forms`/`form_questions`.
 
 ### 4.6 Parent Flow
 Parent signs up separately → links to student via `parent_links` → `/parent-portal` shows aggregate mastery, last tasks, rewards balance → parent can mint rewards from `rewards_rules`.
@@ -555,7 +554,6 @@ All user‑data tables enable RLS. Standard policy shape: `auth.uid() = user_id`
 | `stripe-webhook` | 205 | ❌ | Handle Stripe events idempotently | raw body | 200 | subscriptions, stripe_webhook_events | STRIPE_WEBHOOK_SECRET |
 | `tutor-chat` | 360 | ✅ | AI tutor (no answers leaked) | `{messages, context}` | streamed text | tutor_sessions, tutor_messages | LOVABLE_API_KEY |
 | `generate-study-plan` | 313 (+ `_shared/planner.ts` 393) | ✅ | Build next 7 days + plan summary | `{user_id?}` | `{days, summary}` | study_plan_days, study_tasks, profiles, mastery, diagnostics, attempts, staging_items | – |
-| `generate-questions` | 1018 | ✅ | AI question generation | `{skill, count, form_id}` | `{inserted}` | staging_items, questions, form_questions | LOVABLE_API_KEY |
 | `cron-daily` | 220 | ❌ (CRON_SECRET header) | Daily plan regen + cleanup | – | `{ok}` | study_plan_days | service role |
 | `days-left` | 117 | ✅ | Days to test date | – | `{days_left}` | profiles | – |
 | `set-test-date` | 172 | ✅ | Onboarding test date | `{date}` | `{ok}` | profiles | – |
@@ -615,8 +613,6 @@ Monthly only. `subscriptions.trial_end` populated by Stripe; client checks `stat
 | Question Import | `/admin-import` | CSV/TSV bulk import → `staging_items` |
 | Lesson Import | `/admin-lesson-import` | Upload structured lessons → `lesson_content` |
 | Skill Codes | `/admin/skill-codes` | View / edit skills taxonomy |
-| Question Generator | `/admin/generate-questions` | AI gen targeted at a form |
-| Simulation Generator | `/admin/generate-simulation` | Auto‑build 50/45/36/40 sim |
 | Cron Trigger | Embedded `AdminCronButton` | Manually run `cron-daily` |
 
 Admin gating: `ProtectedAdminRoute.tsx` → `useIsAdmin()` → `has_role(auth.uid(), 'admin')`. RLS on admin‑only tables also enforces `is_admin()`.

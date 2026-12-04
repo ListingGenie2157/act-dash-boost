@@ -202,13 +202,13 @@ export default function DiagnosticResultsComplete() {
 
   const generateStudyPlan = async () => {
     try {
-      toast.info('✨ Generating your personalized study plan...');
+      toast.info('Generating your personalized study plan...');
       
       const { error } = await supabase.functions.invoke('generate-study-plan');
 
       if (error) throw error;
 
-      toast.success('🎯 Your study plan is ready!');
+      toast.success('Your study plan is ready!');
       
       setTimeout(() => {
         navigate('/');

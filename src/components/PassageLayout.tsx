@@ -57,6 +57,8 @@ interface PassageLayoutProps {
   lockAnswers?: boolean;
   flaggedQuestions?: Set<string>;
   onToggleFlag?: (questionId: string) => void;
+  crossedOut?: Record<string, string[]>;
+  onToggleCrossOut?: (questionId: string, letter: string) => void;
 }
 
 export function PassageLayout({
@@ -72,6 +74,8 @@ export function PassageLayout({
   lockAnswers = false,
   flaggedQuestions = new Set(),
   onToggleFlag,
+  crossedOut = {},
+  onToggleCrossOut,
 }: PassageLayoutProps) {
   const [selectedPassage, setSelectedPassage] = useState<string>('');
   const passageRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -363,6 +367,8 @@ export function PassageLayout({
                 lockAnswers={lockAnswers}
                 isFlagged={flaggedQuestions.has(currentQuestion.id)}
                 onToggleFlag={onToggleFlag}
+                crossedOut={crossedOut[currentQuestion.id]}
+                onToggleCrossOut={onToggleCrossOut}
               />
             )}
           </div>

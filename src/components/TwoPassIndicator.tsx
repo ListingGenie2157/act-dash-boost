@@ -27,7 +27,7 @@ export function TwoPassIndicator({
         className={`flex items-center gap-1.5 px-3 py-1 ${
           isQuickPass 
             ? 'bg-primary/90 hover:bg-primary' 
-            : 'bg-purple-500/90 hover:bg-purple-500 text-white'
+            : 'bg-navy hover:bg-navy text-white'
         }`}
       >
         {isQuickPass ? (

@@ -285,14 +285,14 @@ Deno.serve(async (req) => {
     }
 
     // ── UPDATE REVIEW QUEUE for missed questions ──
+    // review_queue.question_id is the numeric staging_id (diagnostic questions come from staging_items).
+    // The old filter only kept UUID ids, so no diagnostic miss ever reached Spaced Repetition.
     if (missedQuestions.length > 0) {
-      const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      
       const validReviewItems = missedQuestions
-        .filter(item => uuidRegex.test(item.questionId))
+        .filter(item => /^\d+$/.test(String(item.questionId)))
         .map(item => ({
           user_id: user.id,
-          question_id: item.questionId,
+          question_id: Number(item.questionId),
           due_at: new Date().toISOString(),
           interval_days: 0,
           ease: 250,
@@ -300,9 +300,10 @@ Deno.serve(async (req) => {
         }));
 
       if (validReviewItems.length > 0) {
-        await supabase
+        const { error: reviewError } = await supabase
           .from('review_queue')
-          .insert(validReviewItems);
+          .upsert(validReviewItems, { onConflict: 'user_id,question_id' });
+        if (reviewError) console.error('Error adding diagnostic misses to review:', reviewError);
       }
     }
 

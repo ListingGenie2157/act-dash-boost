@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { calculatorLessons, calculatorModels, CalculatorModel } from '@/data/calculatorLessons';
-import { VirtualCalculator } from '@/components/calculator/VirtualCalculator';
+import { TI84Calculator } from '@/components/calculator/TI84Calculator';
 import { GuidedPractice } from '@/components/calculator/GuidedPractice';
 import { TimedChallenge } from '@/components/calculator/TimedChallenge';
 import { useCalculatorProgress } from '@/hooks/useCalculatorProgress';
@@ -18,7 +18,6 @@ export default function CalculatorLab() {
   const selectedModel: CalculatorModel = testFormat === 'paper' ? 'TI-84' : 'Desmos';
   
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
-  const [calcDisplay, setCalcDisplay] = useState('0');
   const [showDemo, setShowDemo] = useState(false);
   const [practiceMode, setPracticeMode] = useState<{
     type: 'guided' | 'challenge' | null;
@@ -48,7 +47,7 @@ export default function CalculatorLab() {
     : null;
 
   const difficultyColors = {
-    beginner: 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20',
+    beginner: 'bg-sky-2 text-navy border-transparent',
     intermediate: 'bg-yellow-500/10 text-yellow-700 dark:text-yellow-400 border-yellow-500/20',
     advanced: 'bg-red-500/10 text-red-700 dark:text-red-400 border-red-500/20'
   };
@@ -57,22 +56,19 @@ export default function CalculatorLab() {
     <div className="container mx-auto px-4 py-8 max-w-7xl">
       {/* Header */}
       <div className="mb-8 text-center">
-        <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-full mb-4">
-          <Zap className="w-6 h-6" />
-          <h1 className="text-2xl font-bold">Calculator Hacks</h1>
-        </div>
+        <h1 className="text-[clamp(32px,4vw,48px)] font-extrabold mb-4">Calculator Hacks</h1>
         <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
           Legal shortcuts that skip the busy work. Why factor when you can graph? 
           Why solve when you can read the answer?
         </p>
-        <p className="text-sm text-muted-foreground/70 mt-3 max-w-2xl mx-auto">
+        <p className="text-sm text-muted-foreground mt-3 max-w-2xl mx-auto">
           These aren't tricks—they're efficient techniques the ACT expects you to use. 
           Every shortcut here is 100% allowed and tests calculator fluency, a real skill.
         </p>
       </div>
 
       {/* Test Format Selector */}
-      <Card className="mb-8 border-2 border-primary/20 bg-gradient-to-br from-primary/5 to-secondary/5">
+      <Card className="mb-8 ">
         <CardHeader className="pb-4">
           <CardTitle className="text-xl flex items-center gap-2">
             <Calculator className="w-5 h-5" />
@@ -90,7 +86,6 @@ export default function CalculatorLab() {
               className="h-auto py-6 flex-col gap-3 text-left"
             >
               <div className="flex items-center gap-3 w-full">
-                <span className="text-3xl">{calculatorModels['TI-84'].image}</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <FileText className="w-4 h-4" />
@@ -107,7 +102,6 @@ export default function CalculatorLab() {
               className="h-auto py-6 flex-col gap-3 text-left"
             >
               <div className="flex items-center gap-3 w-full">
-                <span className="text-3xl">{calculatorModels['Desmos'].image}</span>
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
                     <Monitor className="w-4 h-4" />
@@ -120,45 +114,45 @@ export default function CalculatorLab() {
           </div>
           
           <p className="text-xs text-muted-foreground mt-4 text-center">
-            💡 Using a different calculator? Most TI-84 techniques work on TI-Nspire and Casio too.
+            Using a different calculator? Most TI-84 techniques work on TI-Nspire and Casio too.
           </p>
         </CardContent>
       </Card>
 
       {/* Stats Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-        <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10">
+        <Card >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Hacks Mastered</p>
                 <p className="text-3xl font-bold">{lessonsCompleted}/{calculatorLessons.length}</p>
               </div>
-              <Zap className="w-12 h-12 text-blue-500 opacity-50" />
+              <Zap className="w-12 h-12 text-contour" />
             </div>
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-br from-green-500/10 to-emerald-500/10">
+        <Card >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">Time Saved Per Test</p>
                 <p className="text-3xl font-bold">{(totalTimeSaved / 60000).toFixed(1)}m</p>
               </div>
-              <Clock className="w-12 h-12 text-green-500 opacity-50" />
+              <Clock className="w-12 h-12 text-contour" />
             </div>
           </CardContent>
         </Card>
         
-        <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10">
+        <Card >
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground">{selectedModel} Hacks</p>
                 <p className="text-3xl font-bold">{filteredLessons.length}</p>
               </div>
-              <TrendingUp className="w-12 h-12 text-purple-500 opacity-50" />
+              <TrendingUp className="w-12 h-12 text-contour" />
             </div>
           </CardContent>
         </Card>
@@ -166,13 +160,13 @@ export default function CalculatorLab() {
 
       {/* Interactive Demo Section - Only for TI-84 */}
       {selectedModel === 'TI-84' && (
-        <Card className="mb-8 overflow-hidden bg-gradient-to-br from-primary/5 to-secondary/5">
+        <Card className="mb-8 overflow-hidden">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-2xl">🎮 Try the Virtual Calculator</CardTitle>
+                <CardTitle className="text-2xl">Try the Virtual Calculator</CardTitle>
                 <CardDescription>
-                  Click buttons to see how it works before diving into lessons
+                  A working TI-84 Plus CE: home screen math, MATH ►Frac, Y=, GRAPH, TRACE and CALC. The same one is in Math practice tests.
                 </CardDescription>
               </div>
               <Button
@@ -185,18 +179,7 @@ export default function CalculatorLab() {
           </CardHeader>
           {showDemo && (
             <CardContent>
-              <VirtualCalculator
-                mode="free"
-                display={calcDisplay}
-                onButtonPress={(buttonId) => {
-                  setCalcDisplay(prev => {
-                    if (buttonId === 'clear') return '';
-                    if (buttonId === 'del') return prev.slice(0, -1);
-                    if (buttonId === 'enter') return prev + '\n';
-                    return prev + (buttonId.length === 1 ? buttonId : ` [${buttonId}] `);
-                  });
-                }}
-              />
+              <TI84Calculator />
             </CardContent>
           )}
         </Card>
@@ -204,11 +187,11 @@ export default function CalculatorLab() {
 
       {/* Desmos Quick Access */}
       {selectedModel === 'Desmos' && (
-        <Card className="mb-8 overflow-hidden bg-gradient-to-br from-blue-500/5 to-purple-500/5">
+        <Card className="mb-8 overflow-hidden">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle className="text-2xl">🌐 Practice with Desmos</CardTitle>
+                <CardTitle className="text-2xl">Practice with Desmos</CardTitle>
                 <CardDescription>
                   Open the actual Desmos calculator to follow along with the lessons
                 </CardDescription>
@@ -226,12 +209,19 @@ export default function CalculatorLab() {
               </Button>
             </div>
           </CardHeader>
+          <CardContent>
+            <iframe
+              title="Desmos graphing calculator"
+              src="https://www.desmos.com/testing/default/graphing"
+              className="w-full h-[480px] rounded-lg border"
+            />
+          </CardContent>
         </Card>
       )}
 
       {/* Why Do Math Section Header */}
       <div className="mb-6 p-4 bg-primary/5 rounded-lg border border-primary/10">
-        <h3 className="font-semibold text-lg mb-1">🧠 Why Do Math When Your Calculator Can?</h3>
+        <h3 className="font-semibold text-lg mb-1">Why Do Math When Your Calculator Can?</h3>
         <p className="text-sm text-muted-foreground">
           These aren't tutorials on "how to use buttons." These are legal shortcuts that let you skip algebra, 
           avoid arithmetic, and get answers without doing the work. Every technique is <strong>100% allowed on the ACT</strong>.
@@ -412,7 +402,7 @@ export default function CalculatorLab() {
       </div>
 
       {/* Footer CTA */}
-      <Card className="mt-8 bg-gradient-to-r from-primary/10 to-purple-500/10 border-primary/20">
+      <Card className="mt-8 border-primary/20">
         <CardContent className="p-8 text-center">
           <h2 className="text-2xl font-bold mb-2">Work Smarter, Not Harder</h2>
           <p className="text-muted-foreground mb-6">

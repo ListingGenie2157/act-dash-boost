@@ -119,7 +119,15 @@ serve(async (req) => {
       'RD': 40 * 60,
       'SCI': 40 * 60,
     };
-    const time_limit_sec = timeLimits[section];
+    // Extended time: 1.5x or 2x from the student's accommodations. Anything else counts as standard time.
+    const { data: accommodation } = await supabase
+      .from('accommodations')
+      .select('time_multiplier')
+      .eq('user_id', user.id)
+      .maybeSingle();
+    const storedMultiplier = Number(accommodation?.time_multiplier ?? 1);
+    const time_multiplier = storedMultiplier === 1.5 || storedMultiplier === 2 ? storedMultiplier : 1;
+    const time_limit_sec = Math.round(timeLimits[section] * time_multiplier);
 
     // ── Create session ─────────────────────────────────────────────────
     const { data: session, error: sessionError } = await supabase
@@ -196,6 +204,7 @@ serve(async (req) => {
     return new Response(JSON.stringify({
       session_id: session.id,
       time_limit_sec,
+      time_multiplier,
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });

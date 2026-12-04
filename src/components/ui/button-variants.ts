@@ -1,25 +1,27 @@
 import { cva } from "class-variance-authority"
 
+// "The climb": pill buttons. Orange fill with navy text is the main action;
+// a navy outline is the alternative; ghost is for low-weight actions.
 export const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-medium ring-offset-background transition-all duration-300 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.98]",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-2xl text-sm font-bold ring-offset-background transition-[background-color,box-shadow,transform,color] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 active:scale-[0.97] motion-reduce:active:scale-100",
   {
     variants: {
       variant: {
-        default: "bg-white/[0.05] backdrop-blur-xl border border-white/[0.08] text-foreground shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.07)] hover:bg-white/[0.09] hover:border-white/[0.14] hover:shadow-[0_8px_32px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.10)]",
-        destructive: "bg-destructive/80 backdrop-blur-xl border border-destructive/30 text-destructive-foreground shadow-[0_8px_32px_rgba(244,63,94,0.15)] hover:bg-destructive/90 hover:shadow-[0_8px_32px_rgba(244,63,94,0.25)]",
-        outline: "border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl hover:bg-white/[0.06] text-foreground",
-        secondary: "bg-white/[0.04] backdrop-blur-xl border border-[rgba(45,212,191,0.15)] text-secondary-foreground hover:bg-[rgba(45,212,191,0.08)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]",
-        success: "bg-success/80 backdrop-blur-xl border border-success/30 text-success-foreground shadow-[0_8px_32px_rgba(45,212,191,0.12)] hover:bg-success/90 hover:shadow-[0_8px_32px_rgba(45,212,191,0.2)]",
-        warning: "bg-warning/80 backdrop-blur-xl border border-warning/30 text-warning-foreground hover:bg-warning/90",
-        ghost: "hover:bg-white/[0.05] text-foreground backdrop-blur-sm",
-        link: "text-primary underline-offset-4 hover:underline",
-        hero: "bg-white/[0.06] backdrop-blur-xl border border-[rgba(45,212,191,0.2)] text-white shadow-[0_8px_40px_rgba(0,0,0,0.5),0_0_30px_rgba(45,212,191,0.12),inset_0_1px_0_rgba(255,255,255,0.10)] hover:shadow-[0_8px_40px_rgba(0,0,0,0.6),0_0_50px_rgba(45,212,191,0.2),inset_0_1px_0_rgba(255,255,255,0.14)] hover:border-[rgba(45,212,191,0.3)]",
+        default: "bg-trail text-navy shadow-[0_8px_20px_-8px_rgba(255,107,26,.6)] hover:bg-[#FF7D36]",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+        outline: "bg-card text-navy shadow-[inset_0_0_0_1.5px_hsl(var(--contour))] hover:shadow-[inset_0_0_0_2px_hsl(var(--navy))]",
+        secondary: "bg-sky-2 text-navy hover:bg-sky-3",
+        success: "bg-success text-success-foreground hover:bg-success/90",
+        warning: "bg-warning text-warning-foreground hover:bg-warning/90",
+        ghost: "text-navy hover:bg-sky-2",
+        link: "rounded-md text-primary underline decoration-contour underline-offset-4 hover:decoration-current",
+        hero: "bg-trail text-navy shadow-[0_8px_20px_-8px_rgba(255,107,26,.6)] hover:bg-[#FF7D36]",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-lg px-3",
-        lg: "h-11 rounded-xl px-8",
-        icon: "h-10 w-10",
+        default: "h-11 px-5",
+        sm: "h-9 px-4",
+        lg: "h-12 px-7 text-base",
+        icon: "h-11 w-11",
       },
     },
     defaultVariants: {

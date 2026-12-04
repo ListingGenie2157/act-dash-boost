@@ -26,7 +26,6 @@ interface RateLimitResult {
 const SENSITIVE_ENDPOINTS = new Set([
   'create-checkout',
   'customer-portal',
-  'generate-questions',
   'submit-response',
   'session-start',
   'session-finish',

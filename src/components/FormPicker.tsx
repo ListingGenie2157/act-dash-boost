@@ -7,6 +7,7 @@ import { Loader2 } from 'lucide-react';
 import { getCodeFromFormId } from '@/lib/sectionMapping';
 import { reportError } from '@/lib/errorReporter';
 import { EXAM_PACKAGES } from '@/lib/exams';
+import { getTimeMultiplier } from '@/utils/accommodations';
 
 interface Form {
   id: string;
@@ -29,6 +30,12 @@ export function FormPicker({ onFormSelect, highlightPrefix }: FormPickerProps) {
   const [selectedForm, setSelectedForm] = useState<string>('');
   const [forms, setForms] = useState<Form[]>([]);
   const [loading, setLoading] = useState(true);
+  const [timeMultiplier, setTimeMultiplier] = useState(1);
+  useEffect(() => {
+    let cancelled = false;
+    getTimeMultiplier().then((m) => { if (!cancelled) setTimeMultiplier(m); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const fetchFormAvailability = async () => {
@@ -153,13 +160,11 @@ export function FormPicker({ onFormSelect, highlightPrefix }: FormPickerProps) {
                       'SC': 'Science'
                     };
                     
-                    // Must match session-start (ACT enhanced format)
-                    const timeLimits: Record<string, string> = {
-                      'EN': '35 min',
-                      'MA': '50 min',
-                      'RD': '40 min',
-                      'SC': '40 min'
-                    };
+                    // Must match session-start (ACT enhanced format), times the student's extended time
+                    const baseMinutes: Record<string, number> = { EN: 35, MA: 50, RD: 40, SC: 40 };
+                    const timeLimits: Record<string, string> = Object.fromEntries(
+                      Object.entries(baseMinutes).map(([k, m]) => [k, `${Math.round(m * timeMultiplier)} min`]),
+                    );
 
                     return (
                       <Button

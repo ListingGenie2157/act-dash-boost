@@ -10,17 +10,8 @@ interface RuleCardProps {
 }
 
 export function RuleCard({ number, title, content }: RuleCardProps) {
-  const gradients = [
-    'from-blue-500/20 to-cyan-500/20',
-    'from-purple-500/20 to-pink-500/20',
-    'from-amber-500/20 to-orange-500/20',
-    'from-green-500/20 to-emerald-500/20',
-  ];
-  
-  const gradient = gradients[(number - 1) % gradients.length];
-  
   return (
-    <Card className={`border-2 bg-gradient-to-br ${gradient}`}>
+    <Card>
       <CardHeader>
         <div className="flex items-center gap-3">
           <Badge 

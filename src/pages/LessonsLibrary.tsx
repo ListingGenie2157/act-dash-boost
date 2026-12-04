@@ -18,28 +18,16 @@ import { reportError } from '@/lib/errorReporter';
 // Subject-specific design system
 const subjectConfig = {
   'English': {
-    gradient: 'from-indigo-600/90 to-violet-600/90',
-    Icon: PenTool,
-    accentBorder: 'border-l-indigo-500',
-    bgGradient: 'bg-gradient-to-br from-indigo-500/5 to-violet-500/5'
+    Icon: PenTool
   },
   'Math': {
-    gradient: 'from-blue-600/90 to-cyan-600/90',
-    Icon: Calculator,
-    accentBorder: 'border-l-blue-500',
-    bgGradient: 'bg-gradient-to-br from-blue-500/5 to-cyan-500/5'
+    Icon: Calculator
   },
   'Reading': {
-    gradient: 'from-emerald-600/90 to-teal-600/90',
-    Icon: BookOpen,
-    accentBorder: 'border-l-emerald-500',
-    bgGradient: 'bg-gradient-to-br from-emerald-500/5 to-teal-500/5'
+    Icon: BookOpen
   },
   'Science': {
-    gradient: 'from-amber-600/90 to-orange-600/90',
-    Icon: Microscope,
-    accentBorder: 'border-l-amber-500',
-    bgGradient: 'bg-gradient-to-br from-amber-500/5 to-orange-500/5'
+    Icon: Microscope
   }
 } as const;
 
@@ -139,11 +127,11 @@ export default function LessonsLibrary() {
         </div>
 
         <div className="flex items-center gap-4 mb-3">
-          <div className="flex items-center justify-center w-14 h-14 rounded-xl bg-gradient-to-br from-primary to-primary/60 shadow-soft">
-            <BookOpen className="h-7 w-7 text-primary-foreground" />
+          <div className="flex items-center justify-center w-14 h-14 rounded-2xl bg-navy">
+            <BookOpen className="h-7 w-7 text-white" />
           </div>
           <div>
-            <h1 className="text-4xl font-semibold tracking-tight bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-extrabold">
               Lessons Library
             </h1>
             <p className="text-muted-foreground mt-1">
@@ -210,19 +198,18 @@ export default function LessonsLibrary() {
             
             return (
               <div key={subject} className="space-y-4">
-                {/* Subject Header with Gradient */}
-                <div className={`relative overflow-hidden rounded-xl bg-gradient-to-r ${config.gradient} p-6 shadow-sm text-white`}>
+                {/* Subject header: navy ridge band */}
+                <div className="ridge-panel p-6">
                   <div className="relative flex items-center gap-4">
-                    <div className="p-3 bg-white/20 rounded-lg backdrop-blur-sm">
-                      <config.Icon className="h-8 w-8" />
+                    <div className="p-3 bg-navy-2 rounded-xl">
+                      <config.Icon className="h-8 w-8 text-trail" />
                     </div>
                     <div className="flex-1">
-                      <h2 className="text-3xl font-semibold tracking-tight">{subject}</h2>
-                      <p className="text-white/90 mt-1">
+                      <h2 className="text-3xl font-extrabold text-white">{subject}</h2>
+                      <p className="on-navy mt-1">
                         {Object.values(clusters).reduce((sum, c) => sum + c.length, 0)} lessons across {Object.keys(clusters).length} topics
                       </p>
                     </div>
-                    <Sparkles className="h-7 w-7 opacity-70" />
                   </div>
                 </div>
 
@@ -244,7 +231,7 @@ export default function LessonsLibrary() {
 
                     return (
                       <Collapsible key={cluster} defaultOpen>
-                        <div className={`border rounded-xl shadow-sm hover:shadow-md transition-all duration-200 ${config.bgGradient}`}>
+                        <div className="rounded-2xl border border-border bg-sky-2/50">
                           <CollapsibleTrigger className="flex items-center justify-between w-full p-5 group hover:bg-background/50 rounded-t-xl transition-all">
                             <div className="flex items-center gap-3 text-left">
                               <ChevronDown className="h-5 w-5 transition-transform group-data-[state=closed]:-rotate-90 flex-shrink-0" />
@@ -284,7 +271,7 @@ export default function LessonsLibrary() {
                                   >
                                     <Card 
                                       ref={isHighlighted ? highlightedCardRef : null}
-                                      className={`h-full shadow-sm hover:shadow-md hover:border-primary/50 transition-all duration-200 cursor-pointer group border-l-4 ${config.accentBorder} ${
+                                      className={`h-full shadow-sm hover:shadow-md hover:border-contour transition-all duration-200 cursor-pointer group ${
                                         isHighlighted ? 'ring-2 ring-primary shadow-md bg-primary/5' : ''
                                       }`}
                                     >

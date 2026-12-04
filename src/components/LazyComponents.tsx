@@ -31,8 +31,6 @@ export const LazyOnboarding = lazy(() => import('@/pages/Onboarding'));
 export const LazyReviewMissed = lazy(() => import('@/pages/ReviewMissed'));
 export const LazyReviewSpaced = lazy(() => import('@/pages/ReviewSpaced'));
 export const LazyAdminSkillCodes = lazy(() => import('@/pages/AdminSkillCodes'));
-export const LazyAdminQuestionGenerator = lazy(() => import('@/pages/AdminQuestionGenerator'));
-export const LazyAdminSimulationGenerator = lazy(() => import('@/pages/AdminSimulationGenerator'));
 
 // Reusable loading component
 export const LazyLoader = ({ children }: { children: React.ReactNode }) => (

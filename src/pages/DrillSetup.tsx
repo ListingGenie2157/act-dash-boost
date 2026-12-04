@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Target, Clock, TrendingDown, Zap, BookOpen, Sparkles, XCircle } from 'lucide-react';
+import { ArrowLeft, Target, Clock, TrendingDown, Zap, BookOpen, Sparkles, XCircle, Footprints, Timer, Shuffle } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -8,11 +8,19 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { supabase } from '@/integrations/supabase/client';
+import { getTimeMultiplier } from '@/utils/accommodations';
 import { reportError } from '@/lib/errorReporter';
 import { useWeakAreasDb } from '@/hooks/useWeakAreasDb';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { toast } from 'sonner';
 import { RUN_STYLES, type RunStyle, calculateRunTime } from '@/lib/runStyles';
+
+const RUN_STYLE_ICONS: Record<RunStyle['id'], typeof Zap> = {
+  sprint: Zap,
+  marathon: Footprints,
+  pomodoro: Timer,
+  random: Shuffle,
+};
 
 type DrillMode = 'weak' | 'skill' | 'mixed' | 'learned' | 'missed';
 
@@ -31,6 +39,12 @@ export default function DrillSetup() {
   const [selectedSkill, setSelectedSkill] = useState<string>('');
   const [questionCount, setQuestionCount] = useState<number>(10);
   const [timeLimit, setTimeLimit] = useState<number>(450); // 7.5 minutes default
+  const [timeMultiplier, setTimeMultiplier] = useState(1);
+  useEffect(() => {
+    let cancelled = false;
+    getTimeMultiplier().then((m) => { if (!cancelled) setTimeMultiplier(m); });
+    return () => { cancelled = true; };
+  }, []);
   const [runStyle, setRunStyle] = useState<RunStyle>(RUN_STYLES[0]);
   const [skills, setSkills] = useState<SkillOption[]>([]);
   const [loading, setLoading] = useState(true);
@@ -147,7 +161,7 @@ export default function DrillSetup() {
       <div className="flex items-center gap-3 mb-6">
         <Target className="h-8 w-8 text-primary" />
         <div>
-          <h1 className="text-3xl font-bold">{subject} Drill Setup</h1>
+          <h1 className="text-3xl font-bold capitalize">{subject} drill setup</h1>
           <p className="text-muted-foreground">Customize your practice session</p>
         </div>
       </div>
@@ -293,7 +307,7 @@ export default function DrillSetup() {
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="text-2xl">{style.icon}</span>
+                    {(() => { const Icon = RUN_STYLE_ICONS[style.id]; return <Icon className="h-5 w-5 text-trail-ink" aria-hidden="true" />; })()}
                     <span className="font-semibold">{style.label}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">{style.shortDescription}</p>
@@ -350,13 +364,17 @@ export default function DrillSetup() {
                 <Clock className="h-3 w-3" />
                 ACT averages 45 seconds per question
               </p>
+              {timeMultiplier !== 1 && timeLimit > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  With your {timeMultiplier}× extended time, the clock runs {Math.round((timeLimit * timeMultiplier) / 60 * 10) / 10} minutes.
+                </p>
+              )}
             </div>
           </CardContent>
         </Card>
 
         {/* Start Button */}
         <Button onClick={handleStartDrill} size="lg" className="w-full">
-          <span className="mr-2">{runStyle.icon}</span>
           Start {runStyle.label} Drill ({questionCount} Questions)
         </Button>
       </div>

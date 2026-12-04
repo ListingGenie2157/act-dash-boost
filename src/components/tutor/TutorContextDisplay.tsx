@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { TutorContextData } from '@/types/tutor';
+import { MathText } from '@/components/MathText';
 
 interface TutorContextDisplayProps {
   context: TutorContextData;
@@ -41,7 +42,7 @@ export function TutorContextDisplay({ context }: TutorContextDisplayProps) {
               <ul className="mt-1 space-y-1">
                 {context.problem.choices.map((choice, i) => (
                   <li key={i}>
-                    <span className="font-medium">{String.fromCharCode(65 + i)}.</span> {choice}
+                    <span className="font-medium">{String.fromCharCode(65 + i)}.</span> <MathText text={choice} />
                   </li>
                 ))}
               </ul>

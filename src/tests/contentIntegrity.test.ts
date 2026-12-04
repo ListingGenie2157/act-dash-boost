@@ -13,41 +13,21 @@ vi.mock('@/integrations/supabase/client', () => ({
 }));
 
 /**
- * These tests verify the companion tips data has complete coverage
- * for all sections and tip keys used by useTestCompanion.
+ * Coach Mode prompt coverage: every section has in-test lines and a start plan.
  */
-describe('Companion tips coverage', () => {
-  it('getCompanionTip returns a tip for all general keys', async () => {
-    const { getCompanionTip } = await import('@/data/companionTips');
-    const generalKeys = [
-      'TIME_WARNING_60S', 'TIME_WARNING_90S', 'PACE_WARNING',
-      'GUESS_BLANKS', 'FINAL_PUSH', 'MIDPOINT_ENCOURAGEMENT',
-      'MARK_FOR_REVIEW', 'REVIEW_FLAGGED', 'DIGITAL_NAVIGATION',
-      'QUICK_PASS_REMINDER', 'DEEP_DIVE_START',
-    ];
-    generalKeys.forEach(key => {
-      const tip = getCompanionTip(key, 'EN');
-      expect(tip, `Missing tip for key: ${key}`).not.toBeNull();
-      expect(tip!.message.length).toBeGreaterThan(0);
+describe('Coach Mode prompt coverage', () => {
+  it('every section has its own in-test lines', async () => {
+    const { COACH_PROMPTS } = await import('@/lib/coach/prompts');
+    (['EN', 'MATH', 'RD', 'SCI'] as const).forEach(section => {
+      const own = COACH_PROMPTS.filter(p => p.sections !== 'all' && p.sections.includes(section));
+      expect(own.length, `No lines for ${section}`).toBeGreaterThan(3);
     });
   });
 
-  it('getCompanionTip returns section-specific SECTION_START for all sections', async () => {
-    const { getCompanionTip } = await import('@/data/companionTips');
-    ['EN', 'MATH', 'RD', 'SCI'].forEach(section => {
-      const tip = getCompanionTip('SECTION_START', section);
-      expect(tip, `Missing SECTION_START for ${section}`).not.toBeNull();
-      expect(tip!.section).toBe(section);
-    });
-  });
-
-  it('TIP_KEYS exports all expected keys', async () => {
-    const { TIP_KEYS } = await import('@/data/companionTips');
-    expect(TIP_KEYS.MARK_FOR_REVIEW).toBe('MARK_FOR_REVIEW');
-    expect(TIP_KEYS.PACE_WARNING).toBe('PACE_WARNING');
-    expect(TIP_KEYS.SECTION_START).toBe('SECTION_START');
-    expect(TIP_KEYS.QUICK_PASS_REMINDER).toBe('QUICK_PASS_REMINDER');
-    expect(TIP_KEYS.DEEP_DIVE_START).toBe('DEEP_DIVE_START');
+  it('the blank and stuck warnings exist', async () => {
+    const { COACH_PROMPTS } = await import('@/lib/coach/prompts');
+    const ids = new Set(COACH_PROMPTS.map(p => p.id));
+    ['U-05', 'U-06', 'U-19', 'U-20', 'U-21', 'U-23'].forEach(id => expect(ids.has(id), id).toBe(true));
   });
 });
 

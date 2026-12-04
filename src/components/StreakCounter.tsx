@@ -26,7 +26,7 @@ export function StreakCounter() {
   const isActiveToday = streak.lastActiveDate === localDateString();
 
   return (
-    <Card className={streak.currentStreak > 0 ? 'border-l-4 border-l-primary' : ''}>
+    <Card className={streak.currentStreak > 0 ? 'border-trail' : ''}>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Flame className={`h-5 w-5 ${streak.currentStreak > 0 ? 'text-primary' : 'text-muted-foreground'}`} />
@@ -55,7 +55,7 @@ export function StreakCounter() {
         </div>
 
         {streak.currentStreak > 0 && (
-          <div className="pt-4 border-t border-white/[0.06]">
+          <div className="pt-4 border-t border-border">
             <div className="flex items-center gap-2 text-sm">
               {streak.currentStreak >= 30 && <span className="text-muted-foreground font-medium">Unstoppable.</span>}
               {streak.currentStreak >= 7 && streak.currentStreak < 30 && <span className="text-muted-foreground font-medium">Locked in.</span>}

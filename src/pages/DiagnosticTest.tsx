@@ -16,6 +16,7 @@ const FORM_LABEL: Record<string, string> = {
 };
 import { diagnosticFormIdSchema, validateInput } from '@/lib/validation/edgeFunctionSchemas';
 import { reportError } from '@/lib/errorReporter';
+import { MathText } from '@/components/MathText';
 
 interface Question {
   ord: number;
@@ -572,7 +573,7 @@ export default function DiagnosticTest() {
               <CardTitle>Question {currentQuestion.ord}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <p className="text-lg">{currentQuestion.question}</p>
+              <p className="text-lg"><MathText text={currentQuestion.question} /></p>
               
               <div className="space-y-2">
                 {shuffledChoices.map((choice, index) => (
@@ -585,7 +586,7 @@ export default function DiagnosticTest() {
                     <span className="font-medium mr-2 shrink-0">
                       {String.fromCharCode(65 + index)}.
                     </span>
-                    <span className="min-w-0 break-words">{choice}</span>
+                    <span className="min-w-0 break-words"><MathText text={choice} /></span>
                   </Button>
                 ))}
               </div>

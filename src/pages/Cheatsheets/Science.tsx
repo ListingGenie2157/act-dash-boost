@@ -7,7 +7,7 @@ const ScienceCheatsheet = () => {
       <div className="max-w-4xl mx-auto">
         <div className="flex justify-between items-center mb-6 no-print">
           <h1 className="text-3xl font-bold">ACT Science Cheatsheet</h1>
-          <Button onClick={() => window.print()} className="bg-blue-600 hover:bg-blue-700">
+          <Button onClick={() => window.print()}>
             Print Cheatsheet
           </Button>
         </div>

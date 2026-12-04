@@ -317,7 +317,7 @@ export default function EnhancedLessonViewer() {
                 <Card className="p-4 hover:shadow-md transition-shadow cursor-pointer border-2 hover:border-primary">
                   <div className="flex items-center gap-3">
                     <div className="p-2 rounded-lg bg-secondary/10">
-                      <Clock className="h-5 w-5 text-secondary" />
+                      <Clock className="h-5 w-5 text-contour" />
                     </div>
                     <div>
                       <p className="font-medium">Practice with Timed Drills</p>
@@ -360,7 +360,9 @@ export default function EnhancedLessonViewer() {
           <div className="flex-1">
             <div className="flex items-center gap-2 mb-2">
               <Badge variant="secondary">{lesson.subject}</Badge>
-              <Badge variant="outline">{lesson.section}</Badge>
+              {lesson.section && lesson.section.toLowerCase() !== String(lesson.subject).toLowerCase() && (
+                <Badge variant="outline">{lesson.section}</Badge>
+              )}
             </div>
             <h1 className="text-3xl font-bold mb-2">{lesson.skill_name}</h1>
           </div>

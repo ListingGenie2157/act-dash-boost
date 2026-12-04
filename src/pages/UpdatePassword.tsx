@@ -53,21 +53,20 @@ export default function UpdatePassword() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-accent via-primary to-accent animate-gradient relative overflow-hidden">
+    <div className="min-h-screen flex items-center justify-center p-4 bg-sky relative overflow-hidden">
       {/* Animated background shapes */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-20 w-64 h-64 bg-white/10 rounded-full blur-3xl animate-float" />
-        <div className="absolute bottom-20 right-20 w-96 h-96 bg-primary/20 rounded-full blur-3xl animate-float-delayed" />
+
       </div>
 
-      <Card className="w-full max-w-md backdrop-blur-xl bg-white/95 dark:bg-card/95 border-white/20 shadow-2xl relative z-10 animate-scale-in">
+      <Card className="w-full max-w-md bg-card border-border shadow-lift relative z-10 animate-scale-in">
         <CardHeader className="space-y-1 text-center pb-8">
           <div className="flex justify-center mb-4">
-            <div className="w-16 h-16 bg-gradient-to-br from-primary to-accent rounded-full flex items-center justify-center">
-              <KeyRound className="w-8 h-8 text-primary-foreground" />
+            <div className="w-16 h-16 bg-navy rounded-full flex items-center justify-center">
+              <KeyRound className="w-8 h-8 text-trail" />
             </div>
           </div>
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+          <CardTitle className="text-3xl font-extrabold">
             Update Your Password
           </CardTitle>
           <CardDescription className="text-base">
@@ -128,7 +127,7 @@ export default function UpdatePassword() {
 
             <Button
               type="submit"
-              className="w-full bg-gradient-to-r from-primary to-accent text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+              className="w-full"
               disabled={loading || password !== confirmPassword || password.length < 8}
             >
               {loading ? (

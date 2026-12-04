@@ -62,7 +62,7 @@ export default function WeakAreas() {
         </Button>
 
         <div className="flex items-center gap-3 mb-2">
-          <AlertTriangle className="h-8 w-8 text-secondary" />
+          <AlertTriangle className="h-8 w-8 text-trail-ink" />
           <h1 className="text-3xl font-bold">Areas Needing Focus</h1>
         </div>
         <p className="text-muted-foreground">
@@ -79,7 +79,7 @@ export default function WeakAreas() {
       ) : weakAreas.length === 0 ? (
         <Card>
           <CardContent className="text-center py-12">
-            <Target className="h-16 w-16 mx-auto mb-4 text-green-500 opacity-50" />
+            <Target className="h-16 w-16 mx-auto mb-4 text-contour" />
             <h2 className="text-xl font-semibold mb-2">No Weak Areas Identified!</h2>
             <p className="text-muted-foreground mb-4">
               Complete more quizzes to identify areas for improvement
@@ -93,14 +93,14 @@ export default function WeakAreas() {
         <>
           {/* Stats Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-            <Card className="border-secondary/30">
+            <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   Critical Priority
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-secondary">
+                <div className="text-3xl font-bold text-trail-ink">
                   {criticalCount}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -109,14 +109,14 @@ export default function WeakAreas() {
               </CardContent>
             </Card>
 
-            <Card className="border-secondary/20">
+            <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-sm font-medium text-muted-foreground">
                   High Priority
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-secondary/80">
+                <div className="text-3xl font-bold text-navy">
                   {highCount}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -132,7 +132,7 @@ export default function WeakAreas() {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <div className="text-3xl font-bold text-muted-foreground">
+                <div className="text-3xl font-bold text-ink-soft">
                   {mediumCount}
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
@@ -208,7 +208,8 @@ export default function WeakAreas() {
                                 asChild
                               >
                                 <Link to={`/lesson/${area.skill_id}`}>
-                                  📖 Review
+                                  <BookOpen />
+                                  Review
                                 </Link>
                               </Button>
                               <Button
@@ -218,7 +219,8 @@ export default function WeakAreas() {
                                 asChild
                               >
                                 <Link to={skillDrillPath(area.skill_id)}>
-                                  🎯 Practice
+                                  <Target />
+                                  Practice
                                 </Link>
                               </Button>
                             </div>

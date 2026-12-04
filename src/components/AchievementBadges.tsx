@@ -62,8 +62,8 @@ export function AchievementBadges() {
               key={achievement.id}
               className={`group relative p-4 rounded-lg border transition-all duration-200 ${
                 achievement.unlocked
-                  ? 'border-l-4 border-l-primary border-white/[0.06] bg-card'
-                  : 'border-white/[0.06] bg-card opacity-50'
+                  ? 'border-border bg-card'
+                  : 'border-border bg-card opacity-50'
               }`}
             >
               <div className="text-center space-y-3">

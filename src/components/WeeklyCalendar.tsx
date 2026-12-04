@@ -135,7 +135,7 @@ export function WeeklyCalendar({ userId, testDate }: WeeklyCalendarProps) {
           {weekData.map((day) => (
             <Card
               key={day.date} 
-              className={`${day.isToday ? 'border-l-4 border-l-primary' : ''}`}
+              className={`${day.isToday ? 'ring-2 ring-trail' : ''}`}
             >
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
@@ -196,7 +196,7 @@ export function WeeklyCalendar({ userId, testDate }: WeeklyCalendarProps) {
         </div>
 
         {daysUntilTest !== null && daysUntilTest <= 7 && (
-          <div className="mt-6 p-4 bg-card border-l-4 border-l-coral rounded-lg border border-white/[0.06]">
+          <div className="mt-6 p-4 bg-trail-soft rounded-lg border border-trail">
             <div className="flex items-center gap-2 text-destructive">
               <AlertCircle className="h-5 w-5" />
               <div className="font-semibold">Test Week Alert</div>

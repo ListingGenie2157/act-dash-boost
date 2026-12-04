@@ -10,6 +10,7 @@ import { getBankAnswers, type BankAnswer } from '@/lib/bank';
 import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { reportError } from '@/lib/errorReporter';
 import { format } from 'date-fns';
+import { MathText } from '@/components/MathText';
 
 interface AttemptWithQuestion {
   id: string;
@@ -275,7 +276,7 @@ export default function DrillDetail() {
                                     : 'bg-background border'
                                 }`}
                               >
-                                <span className="font-medium">{choices[i]})</span> {choice}
+                                <span className="font-medium">{choices[i]})</span> <MathText text={choice} />
                               </div>
                             )
                           ))}

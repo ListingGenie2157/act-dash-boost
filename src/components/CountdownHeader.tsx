@@ -222,8 +222,8 @@ export function CountdownHeader({ className }: CountdownHeaderProps) {
 
   return (
     <Card className={cn(
-      "border-white/[0.06]",
-      isUrgent && "border-l-4 border-l-coral",
+      "border-border",
+      isUrgent && "bg-trail-soft",
       className
     )}>
       <CardContent className="flex items-center gap-6 p-6">
@@ -237,7 +237,7 @@ export function CountdownHeader({ className }: CountdownHeaderProps) {
               stroke="currentColor"
               strokeWidth="8"
               fill="none"
-              className="text-white/5"
+              className="text-sky-2"
             />
             <circle
               cx="50"
@@ -288,9 +288,9 @@ export function CountdownHeader({ className }: CountdownHeaderProps) {
               <span>Progress</span>
               <span>{Math.round(percentage)}%</span>
             </div>
-            <div className="h-1.5 bg-white/5 rounded-full overflow-hidden">
+            <div className="h-1.5 bg-sky-2 rounded-full overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-[#14B8A6] to-[#0E7490] transition-all duration-1000 ease-out rounded-full"
+                className="h-full bg-trail transition-all duration-1000 ease-out rounded-full"
                 style={{ width: `${Math.min(100, percentage)}%` }}
               />
             </div>

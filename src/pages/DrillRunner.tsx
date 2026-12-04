@@ -5,7 +5,8 @@ import type { Question } from '@/types';
 import { shuffleQuestionChoices } from '@/lib/shuffle';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Timer } from 'lucide-react';
+import { ArrowLeft, Timer, BookOpen, Flame } from 'lucide-react';
+import { LedgeSays, ledgeLineForToday } from '@/components/LedgeSays';
 import { drillRunnerSchema, safeValidateInput } from '@/lib/validation/edgeFunctionSchemas';
 import { LiveStreakCounter } from '@/components/LiveStreakCounter';
 import { BreakModal } from '@/components/BreakModal';
@@ -16,6 +17,7 @@ import { reportError } from '@/lib/errorReporter';
 import { completeTask } from '@/lib/supabase-client';
 import { gradeBankAnswer, shuffleArray } from '@/lib/bank';
 import { localDateString } from '@/lib/localDate';
+import { MathText } from '@/components/MathText';
 
 export default function DrillRunner() {
   const navigate = useNavigate();
@@ -166,14 +168,10 @@ export default function DrillRunner() {
             }
             
             // Use existing plan task ID if provided, otherwise create a new one
+            // study_tasks.status only allows PENDING, DONE and SKIPPED: a started drill stays PENDING
+            // until complete-task marks it DONE.
             if (planTaskId) {
               setTaskId(planTaskId);
-              // Update existing task to IN_PROGRESS
-              await supabase
-                .from('study_tasks')
-                .update({ status: 'IN_PROGRESS' })
-                .eq('id', planTaskId)
-                .eq('user_id', user.id);
             } else {
               const { data: taskData, error: taskError } = await supabase
                 .from('study_tasks')
@@ -182,7 +180,7 @@ export default function DrillRunner() {
                   type: 'DRILL',
                   the_date: localDateString(),
                   size: validQuestions.length,
-                  status: 'IN_PROGRESS',
+                  status: 'PENDING',
                 })
                 .select('id')
                 .single();
@@ -253,12 +251,13 @@ export default function DrillRunner() {
       
       if (!isCorrect && correctIdx !== -1) {
         const dueDate = new Date(Date.now() + 2 * 24 * 60 * 60 * 1000);
-        await supabase.from('review_queue').insert({
+        // Upsert: a question already in review gets its date reset instead of failing (409)
+        await supabase.from('review_queue').upsert({
           user_id: userId,
           question_id: Number(q.id),
           due_at: dueDate.toISOString(),
           interval_days: 2,
-        });
+        }, { onConflict: 'user_id,question_id' });
         
         await supabase.rpc('increment_error_bank', {
           p_user_id: userId,
@@ -316,7 +315,7 @@ export default function DrillRunner() {
     toast.info('Break started! Timer paused for 2 minutes. ☕');
     setTimeout(() => {
       setIsOnBreak(false);
-      toast.success('Break over! Let\'s finish strong! 💪');
+      toast.success('Break over! Let\'s finish strong.');
     }, 120000);
   };
 
@@ -348,7 +347,7 @@ export default function DrillRunner() {
       </Button>
       <div className="mt-8 max-w-md mx-auto">
         <div className="p-6 border rounded-lg bg-muted/30 text-center space-y-4">
-          <div className="text-5xl">📚</div>
+          <BookOpen className="mx-auto h-10 w-10 text-contour" aria-hidden="true" />
           <h3 className="text-xl font-semibold">Content Coming Soon</h3>
           <p className="text-muted-foreground">
             {error === 'No questions found for this section' || error === 'No valid questions found for this section'
@@ -370,7 +369,7 @@ export default function DrillRunner() {
         Back to Drills
       </Button>
       <div className="mt-8 max-w-md mx-auto text-center space-y-4">
-        <div className="text-5xl">🎉</div>
+        <LedgeSays tone="light" className="justify-center">{ledgeLineForToday()}</LedgeSays>
         <h3 className="text-2xl font-bold">Drill Complete!</h3>
         <div className="grid grid-cols-2 gap-4 mt-6">
           <div className="p-4 rounded-lg bg-muted/50">
@@ -378,7 +377,7 @@ export default function DrillRunner() {
             <div className="text-sm text-muted-foreground">Correct</div>
           </div>
           <div className="p-4 rounded-lg bg-muted/50">
-            <div className="text-3xl font-bold text-primary">🔥 {bestStreak}</div>
+            <div className="text-3xl font-bold text-primary inline-flex items-center justify-center gap-1"><Flame className="h-7 w-7" aria-hidden="true" />{bestStreak}</div>
             <div className="text-sm text-muted-foreground">Best Streak</div>
           </div>
         </div>
@@ -433,7 +432,7 @@ export default function DrillRunner() {
         </div>
       </div>
       <h2 className="font-bold mb-4">Drill Question {current + 1} of {questions.length}</h2>
-      <p className="mb-4">{shuffled.original.stem}</p>
+      <p className="mb-4"><MathText text={shuffled.original.stem} /></p>
       <div className="space-y-2">
         {shuffled.choices.map((choice, i) => (
           <button
@@ -443,7 +442,7 @@ export default function DrillRunner() {
             disabled={isSubmitting || isOnBreak}
           >
             <span className="font-semibold mr-2">{['A', 'B', 'C', 'D'][i]})</span>
-            {choice}
+            <MathText text={choice} />
           </button>
         ))}
       </div>
