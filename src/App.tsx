@@ -53,8 +53,6 @@ import {
   LazyReviewMissed,
   LazyReviewSpaced,
   LazyAdminSkillCodes,
-  LazyAdminQuestionGenerator,
-  LazyAdminSimulationGenerator,
   LazyEnglishCheatsheet,
   LazyMathCheatsheet,
   LazyReadingCheatsheet,
@@ -133,8 +131,6 @@ const App = () => (
                   <Route path="/admin-import" element={<ProtectedAdminRoute><LazyLoader><LazyAdminImport /></LazyLoader></ProtectedAdminRoute>} />
                   <Route path="/admin-lesson-import" element={<ProtectedAdminRoute><LazyLoader><LazyAdminLessonImport /></LazyLoader></ProtectedAdminRoute>} />
                   <Route path="/admin/skill-codes" element={<ProtectedAdminRoute><LazyLoader><LazyAdminSkillCodes /></LazyLoader></ProtectedAdminRoute>} />
-                  <Route path="/admin/generate-questions" element={<ProtectedAdminRoute><LazyLoader><LazyAdminQuestionGenerator /></LazyLoader></ProtectedAdminRoute>} />
-                  <Route path="/admin/generate-simulation" element={<ProtectedAdminRoute><LazyLoader><LazyAdminSimulationGenerator /></LazyLoader></ProtectedAdminRoute>} />
                   
                   {/* Parent portal route */}
                   <Route path="/parent-portal" element={<LazyLoader><LazyParentPortal /></LazyLoader>} />

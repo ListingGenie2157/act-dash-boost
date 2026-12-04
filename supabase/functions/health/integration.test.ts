@@ -62,7 +62,6 @@ const authRequiredFunctions = [
   "complete-task",
   "finish-diagnostic",
   "tutor-chat",
-  "generate-questions",
   // These use Stripe and throw on missing auth (return 500 with auth error msg)
   "check-subscription",
   "create-checkout",

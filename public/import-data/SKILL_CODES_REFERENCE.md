@@ -2,8 +2,7 @@
 
 **All 120 skill codes, copied from the `skills` table on 2026-12-04.**
 
-The `skills` table is the source of truth. The AI question generator and the admin
-question generator read it directly; if this file and the table ever disagree, the table wins.
+The `skills` table is the source of truth: if this file and the table ever disagree, the table wins.
 
 Use these exact codes when tagging questions, writing import files, or importing lessons.
 
